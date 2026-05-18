@@ -1,0 +1,13 @@
+{
+  "name": "pairup-backend",
+  "version": "1.0.0",
+  "description": "Backend for PairUp student collaboration platform",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.1",
+    "graphql": "^16.14.0"
+  }
+}

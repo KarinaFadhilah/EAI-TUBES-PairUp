@@ -1,0 +1,15 @@
+type Project {
+  id: ID!
+  title: String!
+  description: String!
+  requiredSkills: [String]
+  members: [User]
+}
+
+extend type Query {
+  getProjects: [Project]
+}
+
+extend type Mutation {
+  createProject(title: String!, description: String!): Project
+}
