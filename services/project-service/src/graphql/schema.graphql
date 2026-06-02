@@ -1,0 +1,24 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@extends", "@external"])
+
+type Project {
+  id: ID!
+  title: String!
+  description: String!
+  requiredSkills: [String]
+  members: [User]
+}
+
+# External User stub represented in User Service
+type User @key(fields: "id") @extends {
+  id: ID! @external
+}
+
+type Query {
+  getProjects: [Project]
+}
+
+type Mutation {
+  createProject(title: String!, description: String!): Project
+}

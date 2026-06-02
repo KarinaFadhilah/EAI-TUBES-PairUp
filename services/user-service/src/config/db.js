@@ -1,0 +1,12 @@
+import { Sequelize } from 'sequelize';
+
+const sequelize = new Sequelize('user_db', 'root', '', {
+  host: process.env.DB_HOST || 'localhost',
+  port: 3306,
+  dialect: 'mysql',
+  logging: false,
+});
+
+console.log('User Service DB_HOST:', process.env.DB_HOST);
+
+export default sequelize;

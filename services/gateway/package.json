@@ -1,0 +1,15 @@
+{
+  "name": "gateway",
+  "version": "1.0.0",
+  "description": "API Gateway for PairUp GraphQL Microservices",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.1",
+    "@apollo/gateway": "^2.7.2",
+    "graphql": "^16.14.0"
+  }
+}

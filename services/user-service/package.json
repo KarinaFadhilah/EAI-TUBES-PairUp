@@ -1,7 +1,7 @@
 {
-  "name": "pairup-backend",
+  "name": "user-service",
   "version": "1.0.0",
-  "description": "Backend for PairUp student collaboration platform",
+  "description": "User & Identity Subgraph Service for PairUp",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@apollo/server": "^5.5.1",
+    "@apollo/subgraph": "^2.7.2",
     "graphql": "^16.14.0",
+    "graphql-tag": "^2.12.6",
     "mysql2": "^3.22.3",
     "sequelize": "^6.37.8"
   }

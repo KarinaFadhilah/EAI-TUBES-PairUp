@@ -1,0 +1,24 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@extends", "@external"])
+
+type Team {
+  id: ID!
+  teamName: String!
+  leader: User!
+  members: [User]
+}
+
+# External User stub represented in User Service
+type User @key(fields: "id") @extends {
+  id: ID! @external
+}
+
+type Query {
+  getTeams: [Team]
+}
+
+type Mutation {
+  createTeam(teamName: String!, leaderId: ID!): Team
+  inviteMember(teamId: ID!, memberId: ID!): Team
+}

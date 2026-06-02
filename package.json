@@ -1,6 +1,10 @@
 {
   "name": "eai-tubes",
   "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "services/*"
+  ],
   "description": "",
   "main": "index.js",
   "directories": {
