@@ -1,5 +1,5 @@
-# Use node:18-alpine as the base image
-FROM node:18-alpine
+# Use node:20-alpine as the base image
+FROM node:20-alpine
 
 # Set the working directory to /app
 WORKDIR /app
