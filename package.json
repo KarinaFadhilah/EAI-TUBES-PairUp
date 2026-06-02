@@ -23,6 +23,8 @@
   "homepage": "https://github.com/KarinaFadhilah/EAI-TUBES-PairUp#readme",
   "dependencies": {
     "@apollo/server": "^5.5.1",
-    "graphql": "^16.14.0"
+    "graphql": "^16.14.0",
+    "mysql2": "^3.22.3",
+    "sequelize": "^6.37.8"
   }
 }

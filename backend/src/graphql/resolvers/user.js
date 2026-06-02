@@ -1,19 +1,16 @@
-let users = [];
+import User from '../../models/User.js';
 
-const getUsers = () => {
-  return users;
+const getUsers = async () => {
+  return await User.findAll();
 };
 
-const registerUser = (parent, { name, email, university }) => {
-  const newUser = {
-    id: Date.now().toString(),
+const registerUser = async (parent, { name, email, university }) => {
+  return await User.create({
     name,
     email,
     university,
     skills: []
-  };
-  users.push(newUser);
-  return newUser;
+  });
 };
 
 const userResolvers = {

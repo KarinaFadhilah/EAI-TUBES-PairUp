@@ -1,19 +1,15 @@
-let projects = [];
+import Project from '../../models/Project.js';
 
-const getProjects = () => {
-  return projects;
+const getProjects = async () => {
+  return await Project.findAll();
 };
 
-const createProject = (parent, { title, description }) => {
-  const newProject = {
-    id: Date.now().toString(),
+const createProject = async (parent, { title, description }) => {
+  return await Project.create({
     title,
     description,
-    requiredSkills: [],
-    members: []
-  };
-  projects.push(newProject);
-  return newProject;
+    requiredSkills: []
+  });
 };
 
 const projectResolvers = {
