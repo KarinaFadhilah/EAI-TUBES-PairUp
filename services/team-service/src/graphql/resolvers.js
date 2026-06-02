@@ -1,10 +1,18 @@
 import Team from '../models/Team.js';
+import Application from '../models/Application.js';
+import Task from '../models/Task.js';
 import { publishEvent } from '../config/rabbitmq.js';
 
 const resolvers = {
   Query: {
     getTeams: async () => {
       return await Team.findAll();
+    },
+    getApplications: async (parent, { teamId }) => {
+      return await Application.findAll({ where: { teamId } });
+    },
+    getTasks: async (parent, { teamId }) => {
+      return await Task.findAll({ where: { teamId } });
     },
   },
   Mutation: {
@@ -28,21 +36,111 @@ const resolvers = {
       const team = await Team.findByPk(teamId);
       if (!team) throw new Error('Team not found');
 
-      const members = team.memberIds || [];
-      if (!members.includes(memberId)) {
-        members.push(memberId);
-        team.memberIds = members;
-        await team.save();
-      }
+      // Create an invitation application in PENDING status
+      const invitation = await Application.create({
+        teamId,
+        userId: memberId,
+        message: 'You have been invited by the team leader.',
+        type: 'INVITATION',
+        status: 'PENDING',
+      });
 
       // Publish RabbitMQ Event for EAI
       await publishEvent('team.invited', {
         teamId: team.id,
         teamName: team.teamName,
         inviteeId: memberId,
+        applicationId: invitation.id,
       });
 
       return team;
+    },
+    applyToJoin: async (parent, { teamId, userId, message }) => {
+      const team = await Team.findByPk(teamId);
+      if (!team) throw new Error('Team not found');
+
+      const app = await Application.create({
+        teamId,
+        userId,
+        message: message || '',
+        type: 'APPLICATION',
+        status: 'PENDING',
+      });
+
+      // Publish RabbitMQ event for EAI Integration
+      await publishEvent('team.application_submitted', {
+        applicationId: app.id,
+        teamId,
+        userId,
+        teamName: team.teamName,
+      });
+
+      return app;
+    },
+    respondToApplication: async (parent, { applicationId, status }) => {
+      const app = await Application.findByPk(applicationId);
+      if (!app) throw new Error('Application not found');
+
+      app.status = status;
+      await app.save();
+
+      // Business workflow: if accepted, automatically insert user to the team's member list!
+      if (status === 'ACCEPTED') {
+        const team = await Team.findByPk(app.teamId);
+        if (team) {
+          const members = team.memberIds || [];
+          if (!members.includes(app.userId)) {
+            members.push(app.userId);
+            team.memberIds = members;
+            await team.save();
+          }
+        }
+      }
+
+      // Publish RabbitMQ event for EAI Integration
+      await publishEvent('team.application_resolved', {
+        applicationId: app.id,
+        teamId: app.teamId,
+        userId: app.userId,
+        status: app.status,
+      });
+
+      return app;
+    },
+    createTask: async (parent, { teamId, title, description, assignedMemberId }) => {
+      const task = await Task.create({
+        teamId,
+        title,
+        description: description || null,
+        assignedMemberId: assignedMemberId || null,
+        status: 'TODO',
+      });
+
+      // Publish RabbitMQ event for EAI Integration
+      await publishEvent('task.created', {
+        taskId: task.id,
+        teamId,
+        title: task.title,
+        assignedMemberId,
+      });
+
+      return task;
+    },
+    updateTaskStatus: async (parent, { taskId, status }) => {
+      const task = await Task.findByPk(taskId);
+      if (!task) throw new Error('Task not found');
+
+      task.status = status;
+      await task.save();
+
+      // Publish RabbitMQ event for EAI Integration
+      await publishEvent('task.updated', {
+        taskId: task.id,
+        teamId: task.teamId,
+        status: task.status,
+      });
+
+      return task;
     },
   },
   Team: {
@@ -56,6 +154,19 @@ const resolvers = {
         __typename: 'User',
         id,
       }));
+    },
+  },
+  Application: {
+    user: (app) => {
+      // Return User reference stub to Gateway for Apollo Federation
+      return { __typename: 'User', id: app.userId };
+    },
+  },
+  Task: {
+    assignedMember: (task) => {
+      if (!task.assignedMemberId) return null;
+      // Return User reference stub to Gateway for Apollo Federation
+      return { __typename: 'User', id: task.assignedMemberId };
     },
   },
 };

@@ -7,11 +7,13 @@ const resolvers = {
     },
   },
   Mutation: {
-    registerUser: async (parent, { name, email, university }) => {
+    registerUser: async (parent, { name, email, university, major, batch }) => {
       return await User.create({
         name,
         email,
         university,
+        major: major || null,
+        batch: batch || null,
         skills: [],
       });
     },

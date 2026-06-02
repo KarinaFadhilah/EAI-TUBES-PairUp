@@ -9,6 +9,24 @@ type Team {
   members: [User]
 }
 
+type Application {
+  id: ID!
+  teamId: ID!
+  user: User!
+  message: String
+  type: String!
+  status: String!
+}
+
+type Task {
+  id: ID!
+  teamId: ID!
+  title: String!
+  description: String
+  status: String!
+  assignedMember: User
+}
+
 # External User stub represented in User Service
 type User @key(fields: "id") @extends {
   id: ID! @external
@@ -16,9 +34,19 @@ type User @key(fields: "id") @extends {
 
 type Query {
   getTeams: [Team]
+  getApplications(teamId: ID!): [Application]
+  getTasks(teamId: ID!): [Task]
 }
 
 type Mutation {
   createTeam(teamName: String!, leaderId: ID!): Team
   inviteMember(teamId: ID!, memberId: ID!): Team
+  
+  # Recruitment & Matchmaking Flow
+  applyToJoin(teamId: ID!, userId: ID!, message: String): Application
+  respondToApplication(applicationId: ID!, status: String!): Application
+  
+  # Workspace & Kanban Flow
+  createTask(teamId: ID!, title: String!, description: String, assignedMemberId: ID): Task
+  updateTaskStatus(taskId: ID!, status: String!): Task
 }

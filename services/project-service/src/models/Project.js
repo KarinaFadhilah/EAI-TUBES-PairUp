@@ -19,6 +19,18 @@ const Project = sequelize.define('Project', {
     type: DataTypes.JSON,
     defaultValue: [],
   },
+  category: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  deadline: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  status: {
+    type: DataTypes.STRING,
+    defaultValue: 'OPEN',
+  },
 }, {
   timestamps: true,
 });

@@ -43,8 +43,11 @@ services:
       - "4002:4002"
     environment:
       DB_HOST: db
+      RABBITMQ_URL: amqp://rabbitmq:5672
     depends_on:
       db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   team-service:

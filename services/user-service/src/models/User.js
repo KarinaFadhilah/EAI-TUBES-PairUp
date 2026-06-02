@@ -20,6 +20,14 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  major: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  batch: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   skills: {
     type: DataTypes.JSON,
     defaultValue: [],

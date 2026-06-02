@@ -31,7 +31,7 @@ export const startConsumer = async () => {
             await sendEmail(
               `user-invitee-${payload.inviteeId}@university.edu`,
               `PairUp: Undangan Kolaborasi Tim ${payload.teamName}!`,
-              `<p>Halo,</p><p>Anda baru saja diundang untuk bergabung dalam tim kolaborasi <strong>${payload.teamName}</strong>.</p><p>Buka platform PairUp untuk menerima atau menolak undangan.</p>`
+              `<p>Halo,</p><p>Anda baru saja diundang untuk bergabung dalam tim kolaborasi <strong>${payload.teamName}</strong> oleh Ketua Tim.</p><p>Buka platform PairUp untuk merespons undangan Anda.</p>`
             );
           } else if (routingKey === 'team.created') {
             await sendEmail(
@@ -39,6 +39,32 @@ export const startConsumer = async () => {
               `PairUp: Tim ${payload.teamName} Berhasil Dibuat!`,
               `<p>Halo Ketua Tim,</p><p>Selamat! Tim kolaborasi baru Anda yang bernama <strong>${payload.teamName}</strong> telah berhasil didaftarkan.</p>`
             );
+          } else if (routingKey === 'team.application_submitted') {
+            await sendEmail(
+              `team-leader@university.edu`,
+              `PairUp: Pelamar Baru untuk Tim ${payload.teamName}!`,
+              `<p>Halo Ketua Tim,</p><p>Seseorang telah mengajukan diri (Apply) untuk bergabung dengan tim Anda <strong>${payload.teamName}</strong>.</p><p>Buka dashboard rekrutmen Anda untuk meninjau lamarannya.</p>`
+            );
+          } else if (routingKey === 'team.application_resolved') {
+            await sendEmail(
+              `user-candidate-${payload.userId}@university.edu`,
+              `PairUp: Keputusan Lamaran Tim Anda!`,
+              `<p>Halo,</p><p>Lamaran/undangan Anda untuk tim kolaborasi telah di-update dengan status baru: <strong>${payload.status}</strong>.</p>`
+            );
+          } else if (routingKey === 'project.submitted') {
+            await sendEmail(
+              `team-members@university.edu`,
+              `PairUp: Proyek ${payload.title} Berhasil Dikirim (Final Submit)!`,
+              `<p>Halo Rekan Tim,</p><p>Selamat! Proyek tim Anda yang berjudul <strong>${payload.title}</strong> telah resmi dikirimkan.</p><p>Tautan Submission: <a href="${payload.submissionLink}">${payload.submissionLink}</a></p><p>Terima kasih atas kerja keras Anda!</p>`
+            );
+          } else if (routingKey === 'task.created') {
+            if (payload.assignedMemberId) {
+              await sendEmail(
+                `user-member-${payload.assignedMemberId}@university.edu`,
+                `PairUp: Tugas Baru Ditugaskan Kepada Anda!`,
+                `<p>Halo,</p><p>Anda baru saja diberikan tugas baru di Workspace: <strong>${payload.title}</strong>.</p><p>Silakan buka Kanban Board tim Anda untuk mulai bekerja.</p>`
+              );
+            }
           }
           
           channel.ack(msg);
