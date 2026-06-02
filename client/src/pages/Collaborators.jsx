@@ -1,6 +1,6 @@
 import React from 'react';
 
-function CollaboratorsView({ 
+function Collaborators({ 
   collaboratorsData, 
   collabSearch, 
   collabFilter, 
@@ -17,7 +17,6 @@ function CollaboratorsView({
         <p>Discover and connect with talented peers across disciplines. Build your dream team for the next big project.</p>
       </header>
 
-      {/* Filter Row with Tabs */}
       <div className="collab-filter-row">
         <div className="pills-group" style={{ backgroundColor: 'transparent' }}>
           {['All Disciplines', 'Design', 'Engineering', 'Data Science', 'Business'].map(tab => (
@@ -104,4 +103,4 @@ function CollaboratorsView({
   );
 }
 
-export default CollaboratorsView;
+export default Collaborators;

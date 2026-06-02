@@ -1,6 +1,6 @@
 import React from 'react';
 
-function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClick }) {
+function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClick }) {
   return (
     <div className="animate-fade-in">
       <header className="content-header" style={{ marginBottom: '1rem' }}>
@@ -35,7 +35,6 @@ function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaborators
       </div>
 
       <div className="kanban-columns-container">
-        {/* Column 1: To Do */}
         <div className="kanban-column">
           <div className="kanban-column-header">
             <div className="kanban-column-title-row">
@@ -88,7 +87,6 @@ function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaborators
           <button className="btn-add-task-dashed" onClick={onAddTaskClick}>+ Add Task</button>
         </div>
 
-        {/* Column 2: In Progress */}
         <div className="kanban-column">
           <div className="kanban-column-header">
             <div className="kanban-column-title-row">
@@ -120,7 +118,7 @@ function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaborators
                   )}
                   {task.comments && (
                     <span className="kanban-meta-item">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-7.6-4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                       {task.comments}
                     </span>
                   )}
@@ -151,7 +149,6 @@ function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaborators
           ))}
         </div>
 
-        {/* Column 3: Done */}
         <div className="kanban-column">
           <div className="kanban-column-header">
             <div className="kanban-column-title-row">
@@ -183,4 +180,4 @@ function ProjectsView({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaborators
   );
 }
 
-export default ProjectsView;
+export default Projects;

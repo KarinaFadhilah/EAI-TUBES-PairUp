@@ -1,6 +1,6 @@
 import React from 'react';
 
-function MatchmakingView({ teammatesRecommendations, matchmakeSearch }) {
+function Matchmaking({ teammatesRecommendations, matchmakeSearch }) {
   return (
     <div className="animate-fade-in">
       <header className="content-header" style={{ marginBottom: '1.5rem' }}>
@@ -51,4 +51,4 @@ function MatchmakingView({ teammatesRecommendations, matchmakeSearch }) {
   );
 }
 
-export default MatchmakingView;
+export default Matchmaking;

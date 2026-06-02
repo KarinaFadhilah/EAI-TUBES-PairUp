@@ -1,6 +1,6 @@
 import React from 'react';
 
-function DashboardView({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
+function Dashboard({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
   return (
     <div className="animate-fade-in">
       <header className="content-header" style={{ marginBottom: '1.5rem' }}>
@@ -17,9 +17,7 @@ function DashboardView({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
       </div>
 
       <div className="sprints-grid">
-        {/* Left Column: Two smaller cards */}
         <div className="sprints-col">
-          {/* Sprint Card 1 */}
           <div className="premium-sprint-card">
             <div className="card-header-pills">
               <span className="sprint-badge purple">Design Hackathon</span>
@@ -46,7 +44,6 @@ function DashboardView({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
             </div>
           </div>
 
-          {/* Sprint Card 3 */}
           <div className="premium-sprint-card">
             <div className="card-header-pills">
               <span className="sprint-badge grey">Drafting</span>
@@ -72,7 +69,6 @@ function DashboardView({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
           </div>
         </div>
 
-        {/* Right Column: One Large Sprint Card (Project Aura) */}
         <div className="sprints-col">
           <div className="premium-sprint-card" style={{ padding: '3rem' }}>
             <div className="card-header-pills" style={{ marginBottom: '2.5rem' }}>
@@ -127,4 +123,4 @@ function DashboardView({ sprintFilter, setSprintFilter, onViewProjectsClick }) {
   );
 }
 
-export default DashboardView;
+export default Dashboard;

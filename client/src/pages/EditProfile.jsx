@@ -1,6 +1,6 @@
 import React from 'react';
 
-function EditProfileView({ 
+function EditProfile({ 
   currentUser, 
   profileName, 
   setProfileName, 
@@ -24,14 +24,12 @@ function EditProfileView({
       </header>
 
       <div className="profile-layout-grid">
-        {/* Tab options left */}
         <div className="profile-tabs">
           <button className="profile-tab-btn active">Public Profile</button>
           <button className="profile-tab-btn" onClick={() => alert('Account Settings placeholder')}>Account Settings</button>
           <button className="profile-tab-btn" onClick={() => alert('Notification settings')}>Notification Preferences</button>
         </div>
 
-        {/* Form profile right */}
         <div>
           <section className="card">
             <h2 className="card-title">Profile Information</h2>
@@ -84,7 +82,6 @@ function EditProfileView({
             </div>
           </section>
 
-          {/* Card: Skills */}
           <section className="card">
             <h2 className="card-title">Skills & Expertise</h2>
             
@@ -112,7 +109,6 @@ function EditProfileView({
             </div>
           </section>
 
-          {/* Form Buttons */}
           <div className="form-actions-footer">
             <button className="btn-flat" onClick={onCancel}>Cancel</button>
             <button className="btn-pill-submit" onClick={onSaveChanges}>Save Changes</button>
@@ -123,4 +119,4 @@ function EditProfileView({
   );
 }
 
-export default EditProfileView;
+export default EditProfile;

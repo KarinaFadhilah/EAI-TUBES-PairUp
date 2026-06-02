@@ -1,6 +1,6 @@
 import React from 'react';
 
-function InboxView({ 
+function Inbox({ 
   inboxSearch, 
   setInboxSearch, 
   activeChatId, 
@@ -45,7 +45,6 @@ function InboxView({
         </div>
 
         <div className="inbox-chats-scroll">
-          {/* Chat Item 1: Sarah Chen */}
           <div 
             className={`inbox-chat-item ${activeChatId === 'sarah-chen' ? 'active' : ''}`}
             onClick={() => setActiveChatId('sarah-chen')}
@@ -64,7 +63,6 @@ function InboxView({
             </div>
           </div>
 
-          {/* Chat Item 2: Marcus Doe */}
           <div 
             className={`inbox-chat-item ${activeChatId === 'marcus-doe' ? 'active' : ''}`}
             onClick={() => {
@@ -84,7 +82,6 @@ function InboxView({
             </div>
           </div>
 
-          {/* Chat Item 3: Jamie Doe */}
           <div 
             className={`inbox-chat-item ${activeChatId === 'jamie-doe' ? 'active' : ''}`}
             onClick={() => {
@@ -106,7 +103,6 @@ function InboxView({
         </div>
       </div>
 
-      {/* Right Chat Details Pane */}
       <div className="inbox-chat-detail-pane">
         {activeChatId === 'sarah-chen' ? (
           <>
@@ -123,7 +119,6 @@ function InboxView({
             </div>
 
             <div className="chat-detail-scroll">
-              {/* Collaboration Request box */}
               <div className="collab-request-box">
                 <div className="collab-request-icon">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -191,4 +186,4 @@ function InboxView({
   );
 }
 
-export default InboxView;
+export default Inbox;
