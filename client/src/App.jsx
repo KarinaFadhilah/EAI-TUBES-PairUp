@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const GRAPHQL_ENDPOINT = 'http://localhost:4000/';
+import * as api from './services/api';
 
 function App() {
   const [users, setUsers] = useState([]);
@@ -12,40 +11,13 @@ function App() {
   const [email, setEmail] = useState('');
   const [university, setUniversity] = useState('');
 
-  // 1. Generic GraphQL Fetch API Helper
-  const executeGraphQL = async (query, variables = {}) => {
-    const response = await fetch(GRAPHQL_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ query, variables }),
-    });
-
-    const result = await response.json();
-    if (result.errors && result.errors.length > 0) {
-      throw new Error(result.errors[0].message);
-    }
-    return result.data;
-  };
-
-  // 2. Fetch all users from GraphQL Subgraph Gateway
+  // 1. Fetch all users using the clean centralized API client
   const fetchUsers = async () => {
     setLoading(true);
     setError(null);
-    const query = `
-      query GetUsers {
-        getUsers {
-          id
-          name
-          email
-          university
-        }
-      }
-    `;
     try {
-      const data = await executeGraphQL(query);
-      setUsers(data.getUsers || []);
+      const data = await api.getUsers();
+      setUsers(data || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -53,7 +25,7 @@ function App() {
     }
   };
 
-  // 3. Handle new user registration mutation
+  // 2. Handle user registration using the clean centralized API client
   const handleRegister = async (e) => {
     e.preventDefault();
     if (!name || !email || !university) return;
@@ -61,18 +33,9 @@ function App() {
     setLoading(true);
     setError(null);
 
-    const mutation = `
-      mutation RegisterUser($name: String!, $email: String!, $university: String!) {
-        registerUser(name: $name, email: $email, university: $university) {
-          id
-          name
-        }
-      }
-    `;
-
     try {
-      const data = await executeGraphQL(mutation, { name, email, university });
-      alert(`Welcome to PairUp, ${data.registerUser.name}!`);
+      const newUser = await api.registerUser({ name, email, university });
+      alert(`Welcome to PairUp, ${newUser.name}!`);
       
       // Reset form fields
       setName('');
