@@ -309,7 +309,7 @@ function App() {
   if (currentView === 'AUTH_SIGNUP') {
     return (
       <div className="auth-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f3f4f6', padding: '2rem' }}>
-        <div className="auth-card" style={{ display: 'flex', width: '1000px', height: '620px', borderRadius: '32px', overflow: 'hidden', backgroundColor: '#ffffff', boxShadow: var(--shadow-lg) }}>
+        <div className="auth-card" style={{ display: 'flex', width: '1000px', height: '620px', borderRadius: '32px', overflow: 'hidden', backgroundColor: '#ffffff', boxShadow: 'var(--shadow-lg)' }}>
           <div className="auth-sidebar" style={{ padding: '2.5rem', flex: 0.9 }}>
             <div className="auth-brand" style={{ fontSize: '1.4rem' }}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -742,7 +742,7 @@ function App() {
                   <div key={proj.id} style={{ padding: '1.25rem', border: '1px solid var(--border-color)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <h3 style={{ fontSize: '1.1rem', color: '#111827', marginBottom: '0.25rem' }}>{proj.title}</h3>
-                      <p style={{ fontSize: '0.875rem', color: var(--text-muted) }}>{proj.description}</p>
+                      <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{proj.description}</p>
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
                         {proj.category && <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', backgroundColor: '#e0f2fe', color: '#0369a1', borderRadius: '4px', fontWeight: 600 }}>{proj.category}</span>}
                         {proj.deadline && <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '4px', fontWeight: 600 }}>Deadline: {proj.deadline}</span>}
@@ -760,7 +760,7 @@ function App() {
                     </span>
                   </div>
                 ))}
-                {projects.length === 0 && <p style={{ color: var(--text-muted) }}>No projects initiated yet. Click "New Project" to start one!</p>}
+                {projects.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No projects initiated yet. Click "New Project" to start one!</p>}
               </div>
             </section>
           </div>
@@ -788,8 +788,8 @@ function App() {
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#111827' }}>{u.name}</h3>
-                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', color: var(--text-muted) }}>{u.university} {u.major ? `| ${u.major}` : ''}</p>
-                    <span style={{ fontSize: '0.8rem', color: var(--text-light) }}>{u.email}</span>
+                    <p style={{ margin: '0.2rem 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{u.university} {u.major ? `| ${u.major}` : ''}</p>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>{u.email}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.5rem' }}>
                       {(u.skills || []).map((s, idx) => (
                         <span key={idx} style={{ fontSize: '0.7rem', padding: '0.15rem 0.5rem', backgroundColor: '#f3f4f6', borderRadius: '4px', color: '#4f46e5', fontWeight: 600 }}>{s}</span>
@@ -798,7 +798,7 @@ function App() {
                   </div>
                 </div>
               ))}
-              {users.length === 0 && <p style={{ color: var(--text-muted) }}>No registered students in network yet.</p>}
+              {users.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No registered students in network yet.</p>}
             </div>
           </div>
         )}
@@ -828,7 +828,7 @@ function App() {
                   <p style={{ fontSize: '0.9rem', marginTop: '0.5rem', color: '#1f2937' }}>Subject: PairUp: Tim MIT Hackers Berhasil Dibuat!</p>
                 </div>
                 
-                <p style={{ fontSize: '0.85rem', color: var(--text-muted), textAlign: 'center', marginTop: '1rem' }}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '1rem' }}>
                   These events were captured and logged by your passive <strong>Notification Service</strong> consumer daemon.
                 </p>
               </div>
