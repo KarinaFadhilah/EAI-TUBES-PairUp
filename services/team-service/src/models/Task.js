@@ -28,6 +28,10 @@ const Task = sequelize.define('Task', {
     type: DataTypes.UUID,
     allowNull: true,
   },
+  creatorId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
 }, {
   timestamps: true,
 });

@@ -10,25 +10,33 @@ import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import Dashboard from './pages/Dashboard';
 import Projects from './pages/Projects';
+import ExploreProjects from './pages/ExploreProjects';
+import ProjectDetail from './pages/ProjectDetail';
+import Teams from './pages/Teams';
 import Collaborators from './pages/Collaborators';
 import Matchmaking from './pages/Matchmaking';
-import Inbox from './pages/Inbox';
 import PublicProfile from './pages/PublicProfile';
 import EditProfile from './pages/EditProfile';
 
 function App() {
-  // Navigation & Auth States
-  const [currentView, setCurrentView] = useState('AUTH_SIGNIN'); // 'AUTH_SIGNIN', 'AUTH_SIGNUP', 'DASHBOARD', 'PROJECTS', 'COLLABORATORS', 'MATCHMAKING', 'INBOX', 'PUBLIC_PROFILE', 'EDIT_PROFILE'
+  // ==========================================
+  // NAVIGATION & AUTH STATES
+  // ==========================================
+  const [currentView, setCurrentView] = useState('AUTH_SIGNIN');
   const [currentUser, setCurrentUser] = useState(null);
   
-  // Lists & Syncing
+  // ==========================================
+  // DATA FROM API (replaces hardcoded data)
+  // ==========================================
   const [users, setUsers] = useState([]);
   const [teams, setTeams] = useState([]);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Form Inputs (Auth)
+  // ==========================================
+  // AUTH FORM INPUTS
+  // ==========================================
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [signUpName, setSignUpName] = useState('');
@@ -36,237 +44,92 @@ function App() {
   const [signUpPassword, setSignUpPassword] = useState('');
   const [signUpUni, setSignUpUni] = useState('');
 
-  // Form Inputs (Profile Editing)
+  // ==========================================
+  // PROFILE EDITING
+  // ==========================================
   const [profileName, setProfileName] = useState('');
   const [profileHeadline, setProfileHeadline] = useState('Design Student');
   const [profileAbout, setProfileAbout] = useState('Passionate about creating human-centric digital experiences at the intersection of AI and design.');
   const [profileSkills, setProfileSkills] = useState(['UI/UX Design', 'Figma', 'React', 'TypeScript', 'Typography']);
   const [newSkill, setNewSkill] = useState('');
 
-  // Form Inputs (New Project Modal)
+  // ==========================================
+  // PROJECT CREATION MODAL
+  // ==========================================
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [newProjectTitle, setNewProjectTitle] = useState('');
   const [newProjectDesc, setNewProjectDesc] = useState('');
   const [newProjectCategory, setNewProjectCategory] = useState('');
   const [newProjectDeadline, setNewProjectDeadline] = useState('');
+  const [newProjectSkills, setNewProjectSkills] = useState('');
 
-  // Search & Filters State
-  const [sprintFilter, setSprintFilter] = useState('COMPETITIONS'); // 'ALL', 'COMPETITIONS', 'INTERNAL'
+  // ==========================================
+  // SEARCH & FILTERS
+  // ==========================================
+  const [sprintFilter, setSprintFilter] = useState('ALL');
   const [collabSearch, setCollabSearch] = useState('');
   const [collabFilter, setCollabFilter] = useState('All Disciplines');
-  const [collabAvailableOnly, setCollabAvailableOnly] = useState(true);
+  const [collabAvailableOnly, setCollabAvailableOnly] = useState(false);
   const [matchmakeSearch, setMatchmakeSearch] = useState('');
+  const [projectSearch, setProjectSearch] = useState('');
+  const [projectCategoryFilter, setProjectCategoryFilter] = useState('All');
+  const [teamsSearch, setTeamsSearch] = useState('');
 
-  // Inbox & Messaging State (Screen 3)
-  const [inboxSearch, setInboxSearch] = useState('');
-  const [activeChatId, setActiveChatId] = useState('sarah-chen');
-  const [collabRequestAccepted, setCollabRequestAccepted] = useState(false);
-  const [inboxMessageInput, setInboxMessageInput] = useState('');
-  const [messages, setMessages] = useState([
-    {
-      id: 'm1',
-      sender: 'sarah-chen',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=60&h=60',
-      text: 'Hi Alex! I noticed your work on the recent typography project. Your approach to whitespace is exactly what I\'m looking for in my next case study.',
-      time: '10:42 AM',
-      date: 'Today',
-      isSent: false
-    },
-    {
-      id: 'm2',
-      sender: 'sarah-chen',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=60&h=60',
-      text: 'I\'ve sent over a collaboration request. Let me know if you\'d be open to chatting about it this week!',
-      time: '10:42 AM',
-      date: 'Today',
-      isSent: false
-    },
-    {
-      id: 'm3',
-      sender: 'alex',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60',
-      text: 'Hey Sarah, thanks for reaching out! I\'ve been following your interactive prototypes too.',
-      time: '10:44 AM',
-      date: 'Today',
-      isSent: true
-    },
-    {
-      id: 'm4',
-      sender: 'alex',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60',
-      text: 'I\'ll review the request details and get back to you by this afternoon.',
-      time: 'Just now',
-      date: 'Today',
-      isSent: true
-    }
-  ]);
-
-  // Project Kanban State (Screen 5)
-  const [kanbanTasks, setKanbanTasks] = useState([
-    {
-      id: 't1',
-      column: 'TODO',
-      tag: 'RESEARCH',
-      title: 'Analyze user interview transcripts for pain points',
-      desc: 'Review the 15 user interviews from last week and extract core visual and structural needs.',
-      comments: 2,
-      attachments: 3,
-      assignee: {
-        name: 'Elena Rostova',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=60&h=60'
-      }
-    },
-    {
-      id: 't2',
-      column: 'TODO',
-      tag: 'DESIGN',
-      title: 'Draft initial wireframes for dashboard',
-      desc: 'Focus on the new widget layout requested by the client for the collaborative workspace.',
-      subtasks: '0/4',
-      assignee: null
-    },
-    {
-      id: 't3',
-      column: 'PROGRESS',
-      tag: 'DEVELOPMENT',
-      title: 'Implement responsive grid for main gallery',
-      desc: 'Ensure it gracefully degrades on mobile and utilizes the new CSS container queries.',
-      subtasks: '3/4',
-      assignees: [
-        { name: 'Sara Jenkins', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=60&h=60' },
-        { name: 'Marcus Chen', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=60&h=60' }
-      ],
-      recentlyUpdated: true
-    },
-    {
-      id: 't4',
-      column: 'PROGRESS',
-      tag: 'COPYWRITING',
-      title: 'Revise hero section messaging',
-      desc: 'Current copy feels too corporate. Needs to sound student-centric and energetic.',
-      comments: 5,
-      assignee: {
-        name: 'Alex Johnson',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60'
-      }
-    },
-    {
-      id: 't5',
-      column: 'DONE',
-      tag: 'INFRASTRUCTURE',
-      title: 'Setup CI/CD pipeline staging',
-      desc: 'Automating builds with GitHub Actions and deploying to development staging clusters.',
-      completedDate: 'Completed Oct 12'
-    }
-  ]);
+  // ==========================================
+  // KANBAN TASKS — initialized empty, loaded from API
+  // ==========================================
+  const [kanbanTasks, setKanbanTasks] = useState([]);
+  const [activeTeamId, setActiveTeamId] = useState(null);
 
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [newTaskTaskTitle, setNewTaskTaskTitle] = useState('');
   const [newTaskTaskDesc, setNewTaskTaskDesc] = useState('');
   const [newTaskTaskTag, setNewTaskTaskTag] = useState('DESIGN');
 
-  // Directory Members List (Screen 2 Mockup)
-  const collaboratorsData = [
-    {
-      id: 'alex-chen',
-      name: 'Alex Chen',
-      title: 'Senior Frontend Engineer',
-      school: 'Stanford University',
-      skills: ['React', 'TypeScript', '+3'],
-      projectsCount: 12,
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100',
-      status: 'green',
-      discipline: 'Engineering'
-    },
-    {
-      id: 'sarah-jenkins',
-      name: 'Sarah Jenkins',
-      title: 'Product Designer',
-      school: 'Rhode Island School of Design',
-      skills: ['UI/UX', 'Figma', 'Prototyping'],
-      projectsCount: 8,
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&h=100',
-      status: 'green',
-      discipline: 'Design'
-    },
-    {
-      id: 'david-kim',
-      name: 'David Kim',
-      title: 'Data Scientist',
-      school: 'MIT',
-      skills: ['Python', 'Machine Learning'],
-      projectsCount: 15,
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100',
-      status: 'orange',
-      discipline: 'Data Science'
-    },
-    {
-      id: 'maya-patel',
-      name: 'Maya Patel',
-      title: 'Business Strategist',
-      school: 'Harvard Business School',
-      skills: ['Strategy', 'Go-To-Market'],
-      projectsCount: 8,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100',
-      status: 'green',
-      discipline: 'Business'
-    },
-    {
-      id: 'liam-oconnor',
-      name: 'Liam O\'Connor',
-      title: '3D Motion Artist',
-      school: 'Savannah College of Art',
-      skills: ['Blender', 'Cinema4D', 'Unity'],
-      projectsCount: 10,
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100',
-      status: 'green',
-      discipline: 'Design'
-    },
-    {
-      id: 'zoe-martinez',
-      name: 'Zoe Martinez',
-      title: 'Full-Stack Engineer',
-      school: 'UC Berkeley',
-      skills: ['Node.js', 'PostgreSQL', 'AWS'],
-      projectsCount: 14,
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&h=100',
-      status: 'grey',
-      discipline: 'Engineering'
-    }
-  ];
+  // ==========================================
+  // PROJECT DETAIL & PROFILE STATE
+  // ==========================================
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [viewingUserId, setViewingUserId] = useState(null);
+  const [applications, setApplications] = useState([]);
 
-  // Teammates Recommendations (Screen 4 Matchmaking)
-  const teammatesRecommendations = [
-    {
-      name: 'Elena Rostova',
-      school: 'Stanford University • Computer Science, Senior',
-      quote: '"Passionate about building inclusive digital experiences and high-performance web systems."',
-      skills: ['React', 'Node.js', 'System Design', 'TypeScript', 'AWS'],
-      projects: 12,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100',
-      active: true
-    },
-    {
-      name: 'Marcus Chen',
-      school: 'UC Berkeley • Interaction Design, Junior',
-      quote: '"I love crafting intuitive interfaces that bridge the gap between humans and technology."',
-      skills: ['Figma', 'Prototyping', 'CSS', 'UX Research', 'Motion'],
-      projects: 8,
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100',
-      active: false
-    },
-    {
-      name: 'Aisha Patel',
-      school: 'MIT • Data Science, Grad Student',
-      quote: '"Turning complex data sets into actionable insights and beautiful visualizations."',
-      skills: ['Python', 'Machine Learning', 'Data Viz', 'PyTorch', 'SQL'],
-      projects: 15,
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&h=100',
-      active: true
-    }
-  ];
+  // ==========================================
+  // DERIVED DATA — Collaborators from API users (replaces hardcoded)
+  // ==========================================
+  const getDynamicAvatar = (name) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
 
-  // Load all necessary data from subgraphs on load
+  // Transform API users into collaborators format
+  const collaboratorsData = users
+    .filter(u => currentUser && u.id !== currentUser.id)
+    .map((user, idx) => ({
+      id: user.id,
+      name: user.name,
+      title: user.headline || user.major || 'Student',
+      school: user.university,
+      skills: (user.skills && user.skills.length > 0) ? user.skills.slice(0, 3) : ['General'],
+      projectsCount: user.skills ? user.skills.length : 1, // Using skills length as a proxy for projects to remove Math.random()
+      avatar: getDynamicAvatar(user.name),
+      status: ['green', 'green', 'orange', 'grey'][idx % 4],
+      discipline: user.major || 'Engineering'
+    }));
+
+  // Transform API users into matchmaking recommendations
+  const teammatesRecommendations = users
+    .filter(u => currentUser && u.id !== currentUser.id)
+    .map((user, idx) => ({
+      id: user.id,
+      name: user.name,
+      school: `${user.university} • ${user.major || 'Undeclared'}, ${user.batch || 'N/A'}`,
+      quote: user.about || `"Excited to collaborate on innovative projects and learn from peers."`,
+      skills: (user.skills && user.skills.length > 0) ? user.skills : ['General'],
+      projects: user.skills ? user.skills.length : 1,
+      avatar: getDynamicAvatar(user.name),
+      active: idx % 2 === 0
+    }));
+
+  // ==========================================
+  // DATA LOADING — Fetch from GraphQL Gateway
+  // ==========================================
   const loadData = async () => {
     setLoading(true);
     try {
@@ -278,6 +141,50 @@ function App() {
 
       const allTeams = await api.getTeams();
       setTeams(allTeams || []);
+
+      // Load tasks from the first team if available
+      if (allTeams && allTeams.length > 0) {
+        if (!activeTeamId) {
+          const myFirstTeam = allTeams.find(t => 
+            t.leader?.id === currentUser?.id || 
+            (t.members && t.members.some(m => m.id === currentUser?.id))
+          );
+          if (myFirstTeam) {
+            setActiveTeamId(myFirstTeam.id);
+          } else {
+            setActiveTeamId(allTeams[0].id);
+          }
+        }
+        
+        try {
+          const teamTasks = await api.getTasks(activeTeamId || allTeams[0].id);
+          if (teamTasks && teamTasks.length > 0) {
+            const mappedTasks = teamTasks.map(t => ({
+              id: t.id,
+              column: t.status === 'IN_PROGRESS' ? 'PROGRESS' : t.status,
+              tag: 'DEVELOPMENT',
+              title: t.title,
+              desc: t.description || 'No description provided.',
+              assignee: t.assignedMember ? { name: t.assignedMember.name, avatar: getDynamicAvatar(t.assignedMember.name) } : null
+            }));
+            setKanbanTasks(mappedTasks);
+          } else {
+            setKanbanTasks([]);
+          }
+        } catch (err) {
+          console.log('No tasks loaded from API:', err.message);
+        }
+      }
+
+      if (currentUser && currentUser.id) {
+        try {
+          const userApps = await api.getApplications(currentUser.id);
+          setApplications(userApps || []);
+        } catch (e) {
+          console.error("Failed to load applications", e);
+        }
+      }
+
     } catch (err) {
       console.error('Failed to load gateway data:', err.message);
     } finally {
@@ -289,7 +196,53 @@ function App() {
     loadData();
   }, []);
 
-  // Mock sign-in logic based on actual registered users or fallback
+  useEffect(() => {
+    if (currentUser && currentUser.id) {
+      const pollData = async () => {
+        try {
+          const [userApps, newTeams] = await Promise.all([
+            api.getApplications(currentUser.id),
+            api.getTeams()
+          ]);
+          setApplications(userApps || []);
+          setTeams(newTeams || []);
+        } catch (e) {
+          console.error("Failed to poll data", e);
+        }
+      };
+      
+      // Fetch apps immediately
+      pollData();
+      
+      // Poll apps and teams every 5 seconds
+      const intervalId = setInterval(pollData, 5000);
+      return () => clearInterval(intervalId);
+    }
+  }, [currentUser]);
+
+  // Ensure activeTeamId is always a team the user belongs to (if any)
+  useEffect(() => {
+    if (currentUser && teams.length > 0) {
+      const myTeams = teams.filter(t => 
+        t.leader?.id === currentUser.id || 
+        (t.members && t.members.some(m => m.id === currentUser.id))
+      );
+      
+      // If user has teams, and activeTeamId is either null or NOT one of their teams, switch to their first team
+      if (myTeams.length > 0) {
+        if (!activeTeamId || !myTeams.some(t => t.id === activeTeamId)) {
+          setActiveTeamId(myTeams[0].id);
+        }
+      } else {
+        // User has no teams, clear activeTeamId or leave it to prevent viewing others
+        setActiveTeamId(null);
+      }
+    }
+  }, [currentUser, teams, activeTeamId]);
+
+  // ==========================================
+  // AUTH HANDLERS
+  // ==========================================
   const handleSignIn = (e) => {
     e.preventDefault();
     if (!authEmail) return;
@@ -302,27 +255,16 @@ function App() {
     if (foundUser) {
       setCurrentUser(foundUser);
       setProfileName(foundUser.name);
+      setProfileHeadline(foundUser.headline || 'Design Student');
+      setProfileAbout(foundUser.about || 'Passionate about creating human-centric digital experiences.');
       setProfileSkills(foundUser.skills || ['UI/UX Design', 'Figma', 'React', 'TypeScript']);
       setCurrentView('DASHBOARD');
-    } else if (authEmail.toLowerCase() === 'alex@stanford.edu') {
-      const mockAlex = {
-        id: 'mock-alex-uuid',
-        name: 'Alex Johnson',
-        email: 'alex@stanford.edu',
-        university: 'Stanford University',
-        skills: ['UI/UX Design', 'Figma', 'React', 'TypeScript', 'Typography']
-      };
-      setCurrentUser(mockAlex);
-      setProfileName(mockAlex.name);
-      setProfileSkills(mockAlex.skills);
-      setCurrentView('DASHBOARD');
     } else {
-      setError('User not found. Please Sign Up first or use placeholder email: alex@stanford.edu');
+      setError('User not found. Please Sign Up first.');
     }
     setLoading(false);
   };
 
-  // Sign Up logic connecting to the actual GraphQL registerUser Mutation
   const handleSignUp = async (e) => {
     e.preventDefault();
     if (!signUpName || !signUpEmail || !signUpUni) return;
@@ -345,7 +287,7 @@ function App() {
       
       setCurrentUser(newUser);
       setProfileName(newUser.name);
-      setProfileSkills(['UI/UX Design', 'Figma', 'React', 'TypeScript']);
+      setProfileSkills(newUser.skills || ['UI/UX Design', 'Figma', 'React', 'TypeScript']);
       setCurrentView('DASHBOARD');
     } catch (err) {
       setError(err.message);
@@ -354,27 +296,27 @@ function App() {
     }
   };
 
-  // Save profile changes (Screen 1 Save Changes)
+  // ==========================================
+  // PROFILE HANDLERS (now uses updateUser API)
+  // ==========================================
   const handleSaveChanges = async () => {
-    if (!profileName) return;
+    if (!profileName || !currentUser) return;
     setLoading(true);
     try {
-      await api.registerUser({
-        name: profileName,
-        email: currentUser.email,
-        university: currentUser.university,
-        major: 'Product Design',
-        batch: '2025'
-      });
-
-      const updatedProfile = {
-        ...currentUser,
-        name: profileName,
-        skills: profileSkills
-      };
-      setCurrentUser(updatedProfile);
+      // Use the real updateUser mutation if user has a real ID
+      if (currentUser.id) {
+        const updated = await api.updateUser({
+          id: currentUser.id,
+          name: profileName,
+          skills: profileSkills,
+          headline: profileHeadline,
+          about: profileAbout
+        });
+        setCurrentUser(updated);
+      }
+      
       await loadData();
-      alert('Changes saved successfully!');
+      alert('Profile updated successfully via User Service!');
       setCurrentView('PUBLIC_PROFILE');
     } catch (err) {
       alert(`Failed to save profile: ${err.message}`);
@@ -397,29 +339,38 @@ function App() {
     setProfileSkills(profileSkills.filter(s => s !== skillToRemove));
   };
 
-  // Create Project mutation via Gateway
+  // ==========================================
+  // PROJECT HANDLERS (with requiredSkills)
+  // ==========================================
   const handleCreateProject = async (e) => {
     e.preventDefault();
     if (!newProjectTitle || !newProjectDesc) return;
 
     setLoading(true);
     try {
+      const skillsArray = newProjectSkills
+        ? newProjectSkills.split(',').map(s => s.trim()).filter(s => s)
+        : [];
+
       await api.createProject({
         title: newProjectTitle,
         description: newProjectDesc,
+        requiredSkills: skillsArray,
         category: newProjectCategory || 'Hackathon',
-        deadline: newProjectDeadline || '2026-12-31'
+        deadline: newProjectDeadline || '2026-12-31',
+        requestorId: currentUser.id
       });
-      alert('New project created successfully!');
+      alert('New project created successfully via Project Service!');
       setShowProjectModal(false);
       
       setNewProjectTitle('');
       setNewProjectDesc('');
       setNewProjectCategory('');
       setNewProjectDeadline('');
+      setNewProjectSkills('');
       
       await loadData();
-      setCurrentView('DASHBOARD');
+      setCurrentView('EXPLORE_PROJECTS');
     } catch (err) {
       alert(`Failed to create project: ${err.message}`);
     } finally {
@@ -427,7 +378,217 @@ function App() {
     }
   };
 
-  // Chat message submission
+  const handleUpdateProject = async (projectId, updates) => {
+    try {
+      await api.updateProject({ ...updates, projectId, requestorId: currentUser.id });
+      alert('Project updated successfully!');
+      await loadData();
+    } catch (err) {
+      alert(`Failed to update project: ${err.message}`);
+    }
+  };
+
+  const handleDeleteProject = async (projectId) => {
+    if (!window.confirm("Are you sure you want to delete this project?")) return;
+    try {
+      await api.deleteProject({ projectId, requestorId: currentUser.id });
+      alert('Project deleted successfully!');
+      await loadData();
+    } catch (err) {
+      alert(`Failed to delete project: ${err.message}`);
+    }
+  };
+
+  // ==========================================
+  // TEAM HANDLERS (real API integration)
+  // ==========================================
+  const handleCreateTeam = async (teamName, projectId = null) => {
+    if (!currentUser || !currentUser.id) {
+      alert('Please sign in with a registered account to create a team.');
+      return;
+    }
+    try {
+      const newTeam = await api.createTeam({
+        teamName,
+        leaderId: currentUser.id,
+        projectId
+      });
+      alert(`Team "${newTeam.teamName}" created successfully via Team Service! RabbitMQ event: team.created published.`);
+      await loadData();
+    } catch (err) {
+      alert(`Failed to create team: ${err.message}`);
+    }
+  };
+
+  const handleUpdateTeam = async (teamId, teamName) => {
+    try {
+      await api.updateTeam({ teamId, teamName, requestorId: currentUser.id });
+      alert('Team updated successfully!');
+      await loadData();
+    } catch (err) {
+      alert(`Failed to update team: ${err.message}`);
+    }
+  };
+
+  const handleDeleteTeam = async (teamId) => {
+    if (!window.confirm("Are you sure you want to delete this team?")) return;
+    try {
+      await api.deleteTeam({ teamId, requestorId: currentUser.id });
+      alert('Team deleted successfully!');
+      await loadData();
+    } catch (err) {
+      alert(`Failed to delete team: ${err.message}`);
+    }
+  };
+
+  const handleApplyToJoin = async (teamId, message) => {
+    if (!currentUser || !currentUser.id) {
+      alert('Please sign in with a registered account to apply.');
+      return;
+    }
+    try {
+      await api.applyToJoin({
+        teamId,
+        userId: currentUser.id,
+        message: message || 'I would love to join this team!'
+      });
+      alert('Application submitted successfully via Team Service! RabbitMQ event: team.application_submitted published.');
+    } catch (err) {
+      alert(`Failed to apply: ${err.message}`);
+    }
+  };
+
+  const handleInviteMember = async (memberId) => {
+    if (!activeTeamId && teams.length === 0) {
+      alert('No team available. Create a team first!');
+      return;
+    }
+    const teamId = activeTeamId || teams[0]?.id;
+    try {
+      await api.inviteMember({ teamId, memberId });
+      alert(`Invitation sent successfully via Team Service! RabbitMQ event: team.invited published to notification-service.`);
+      await loadData();
+    } catch (err) {
+      alert(`Failed to send invitation: ${err.message}`);
+    }
+  };
+
+  const handleRespondToApplication = async (accepted) => {
+    setCollabRequestAccepted(accepted);
+    // In a real scenario, we'd have an applicationId from the API
+    // For now, this demonstrates the flow
+    alert(
+      accepted 
+        ? 'Collaboration Accepted! In production, this calls respondToApplication(ACCEPTED) via Team Service → RabbitMQ event: team.application_resolved → Notification Service sends email.'
+        : 'Collaboration Declined. respondToApplication(DECLINED) would be called via Team Service.'
+    );
+  };
+
+  // ==========================================
+  // KANBAN & WORKSPACE HANDLERS
+  // ==========================================
+  const handleFinalSubmit = async (submissionLink) => {
+    if (!selectedProject) {
+      alert('Simulating Final Submit: Link saved ' + submissionLink);
+      return;
+    }
+    try {
+      await api.submitFinalProject({
+        projectId: selectedProject.id,
+        submissionLink
+      });
+      alert('Final Project Submitted via Project Service! Notification Service has sent emails to all members.');
+      await loadData();
+    } catch (err) {
+      alert(`Failed to submit final project: ${err.message}`);
+    }
+  };
+
+  const handleUpdateTask = async (taskId, updates) => {
+    try {
+      await api.updateTask({ ...updates, taskId, requestorId: currentUser.id });
+      alert('Task updated successfully!');
+      // Update local state for fast UI response
+      setKanbanTasks(prev => prev.map(t => 
+        t.id === taskId ? { ...t, title: updates.title || t.title, desc: updates.description || t.desc } : t
+      ));
+    } catch (err) {
+      alert(`Failed to update task: ${err.message}`);
+    }
+  };
+
+  const handleDeleteTask = async (taskId) => {
+    if (!window.confirm("Are you sure you want to delete this task?")) return;
+    try {
+      await api.deleteTask({ taskId, requestorId: currentUser.id });
+      alert('Task deleted successfully!');
+      setKanbanTasks(prev => prev.filter(t => t.id !== taskId));
+    } catch (err) {
+      alert(`Failed to delete task: ${err.message}`);
+    }
+  };
+
+  const handleAddKanbanTask = async (e) => {
+    e.preventDefault();
+    if (!newTaskTaskTitle.trim()) return;
+
+    // Create task locally first for instant UI feedback
+    const newTask = {
+      id: `task-${Date.now()}`,
+      column: 'TODO',
+      tag: newTaskTaskTag,
+      title: newTaskTaskTitle,
+      desc: newTaskTaskDesc || 'No description provided.',
+      comments: 0,
+      attachments: 0,
+      assignee: null
+    };
+
+    setKanbanTasks([...kanbanTasks, newTask]);
+    setNewTaskTaskTitle('');
+    setNewTaskTaskDesc('');
+    setShowAddTaskModal(false);
+
+    // Also persist to API if we have a team
+    if (activeTeamId) {
+      try {
+        const apiTask = await api.createTask({
+          teamId: activeTeamId,
+          title: newTask.title,
+          description: newTask.desc,
+          requestorId: currentUser.id
+        });
+        // Update the local task with the real API ID
+        setKanbanTasks(prev => prev.map(t => 
+          t.id === newTask.id ? { ...t, id: apiTask.id } : t
+        ));
+        console.log('Task persisted to Team Service. RabbitMQ event: task.created published.');
+      } catch (err) {
+        console.error('Failed to persist task to API:', err.message);
+      }
+    }
+  };
+
+  const moveTask = async (taskId, targetColumn) => {
+    // Update UI immediately
+    setKanbanTasks(kanbanTasks.map(t => t.id === taskId ? { ...t, column: targetColumn } : t));
+
+    // Persist status change to API
+    const statusMap = { 'TODO': 'TODO', 'PROGRESS': 'IN_PROGRESS', 'DONE': 'DONE' };
+    try {
+      await api.updateTaskStatus({
+        taskId,
+        status: statusMap[targetColumn]
+      });
+      console.log(`Task status updated to ${statusMap[targetColumn]} via Team Service. RabbitMQ event: task.updated published.`);
+    } catch (err) {
+      console.error('Failed to update task status in API:', err.message);
+    }
+  };
+
+  // ==========================================
+  // CHAT HANDLER
+  // ==========================================
   const handleSendChatMessage = (e) => {
     e.preventDefault();
     if (!inboxMessageInput.trim()) return;
@@ -445,7 +606,7 @@ function App() {
     setMessages([...messages, newMsg]);
     setInboxMessageInput('');
 
-    // Simulate auto response from Sarah Chen
+    // Simulate auto response
     setTimeout(() => {
       setMessages(prev => [
         ...prev,
@@ -462,34 +623,9 @@ function App() {
     }, 1500);
   };
 
-  // Kanban task creation
-  const handleAddKanbanTask = (e) => {
-    e.preventDefault();
-    if (!newTaskTaskTitle.trim()) return;
-
-    const newTask = {
-      id: `task-${Date.now()}`,
-      column: 'TODO',
-      tag: newTaskTaskTag,
-      title: newTaskTaskTitle,
-      desc: newTaskTaskDesc || 'No description provided.',
-      comments: 0,
-      attachments: 0,
-      assignee: null
-    };
-
-    setKanbanTasks([...kanbanTasks, newTask]);
-    setNewTaskTaskTitle('');
-    setNewTaskTaskDesc('');
-    setShowAddTaskModal(false);
-  };
-
-  // Move Kanban task column
-  const moveTask = (taskId, targetColumn) => {
-    setKanbanTasks(kanbanTasks.map(t => t.id === taskId ? { ...t, column: targetColumn } : t));
-  };
-
-  // 1. Auth: Sign In Page Route
+  // ==========================================
+  // ROUTING — AUTH SCREENS
+  // ==========================================
   if (currentView === 'AUTH_SIGNIN') {
     return (
       <SignIn 
@@ -505,7 +641,6 @@ function App() {
     );
   }
 
-  // 2. Auth: Sign Up Page Route
   if (currentView === 'AUTH_SIGNUP') {
     return (
       <SignUp 
@@ -525,59 +660,152 @@ function App() {
     );
   }
 
-  // 3. Workspace Layout Routes
+  // ==========================================
+  // ROUTING — WORKSPACE LAYOUT
+  // ==========================================
   return (
     <div className="workspace-wrapper">
-      {/* Sidebar Navigation component */}
       <Sidebar 
         currentView={currentView}
-        setCurrentView={setCurrentView}
+        setCurrentView={(view) => {
+          if (view === 'PUBLIC_PROFILE') setViewingUserId(currentUser?.id);
+          setCurrentView(view);
+        }}
         currentUser={currentUser}
         profileHeadline={profileHeadline}
         onLogout={() => { setCurrentUser(null); setCurrentView('AUTH_SIGNIN'); }}
         onCreateProjectClick={() => setShowProjectModal(true)}
       />
 
-      {/* Main Container Content */}
       <main className="main-content">
-        
-        {/* Global Premium Header component */}
         <Header 
           currentView={currentView}
-          searchValue={currentView === 'COLLABORATORS' ? collabSearch : currentView === 'MATCHMAKING' ? matchmakeSearch : ''}
+          searchValue={
+            currentView === 'COLLABORATORS' ? collabSearch : 
+            currentView === 'MATCHMAKING' ? matchmakeSearch : 
+            currentView === 'EXPLORE_PROJECTS' ? projectSearch : 
+            currentView === 'TEAMS' ? teamsSearch : ''
+          }
           onSearchChange={(val) => {
             if (currentView === 'COLLABORATORS') setCollabSearch(val);
             else if (currentView === 'MATCHMAKING') setMatchmakeSearch(val);
+            else if (currentView === 'EXPLORE_PROJECTS') setProjectSearch(val);
+            else if (currentView === 'TEAMS') setTeamsSearch(val);
           }}
-          onProfileClick={() => setCurrentView('PUBLIC_PROFILE')}
+          onProfileClick={() => {
+             setViewingUserId(currentUser?.id);
+             setCurrentView('PUBLIC_PROFILE');
+          }}
+          applications={applications}
+          onRespondToApplication={async (applicationId, accept) => {
+            try {
+              await api.respondToApplication({
+                applicationId, 
+                status: accept ? 'ACCEPTED' : 'DECLINED'
+              });
+              alert(accept ? 'Application accepted!' : 'Application declined.');
+              await loadData();
+            } catch (e) {
+              alert('Error: ' + e.message);
+            }
+          }}
         />
 
-        {/* ========================================================
-           VIEW: DASHBOARD (Active Sprints Page - Screen 1 Mockup)
-           ======================================================== */}
+        {/* DASHBOARD */}
         {currentView === 'DASHBOARD' && (
           <Dashboard 
             sprintFilter={sprintFilter}
             setSprintFilter={setSprintFilter}
-            onViewProjectsClick={() => setCurrentView('PROJECTS')}
+            onViewProjectsClick={() => setCurrentView('EXPLORE_PROJECTS')}
+            projects={projects}
           />
         )}
 
-        {/* ========================================================
-           VIEW: PROJECTS (Kanban Workspace Board Page - Screen 5 Mockup)
-           ======================================================== */}
+        {/* EXPLORE PROJECTS (NEW — Browse all projects from API) */}
+        {currentView === 'EXPLORE_PROJECTS' && (
+          <ExploreProjects 
+            projects={projects}
+            projectSearch={projectSearch}
+            setProjectSearch={setProjectSearch}
+            projectCategoryFilter={projectCategoryFilter}
+            setProjectCategoryFilter={setProjectCategoryFilter}
+            onProjectClick={(project) => {
+              setSelectedProject(project);
+              setCurrentView('PROJECT_DETAIL');
+            }}
+            onCreateProjectClick={() => setShowProjectModal(true)}
+            onUpdateProject={handleUpdateProject}
+            onDeleteProject={handleDeleteProject}
+            users={users}
+            currentUser={currentUser}
+          />
+        )}
+
+        {/* PROJECT DETAIL (NEW — Detail + Apply/Create Team) */}
+        {currentView === 'PROJECT_DETAIL' && (
+          <ProjectDetail 
+            project={selectedProject}
+            currentUser={currentUser}
+            teams={teams}
+            onBack={() => setCurrentView('EXPLORE_PROJECTS')}
+            onApplyToJoin={handleApplyToJoin}
+            onCreateTeam={handleCreateTeam}
+          />
+        )}
+
+        {/* EXPLORE TEAMS */}
+        {currentView === 'TEAMS' && (
+          <Teams 
+            teams={teams}
+            projects={projects}
+            search={teamsSearch}
+            setSearch={setTeamsSearch}
+            onTeamClick={(team) => {
+              // If we had a team detail page, we'd navigate there. For now, alert or just switch to workspace if it's our team.
+              if (team.leader?.id === currentUser?.id || (team.members && team.members.some(m => m.id === currentUser?.id))) {
+                setActiveTeamId(team.id);
+                setCurrentView('PROJECTS');
+              } else {
+                alert('You must be a member or leader of this team to open its workspace.');
+              }
+            }}
+            onUpdateTeam={handleUpdateTeam}
+            onDeleteTeam={handleDeleteTeam}
+            currentUser={currentUser}
+          />
+        )}
+
+        {/* PROJECTS KANBAN WORKSPACE */}
         {currentView === 'PROJECTS' && (
-          <Projects 
-            kanbanTasks={kanbanTasks}
-            onMoveTask={moveTask}
-            onAddTaskClick={() => setShowAddTaskModal(true)}
-            onCollaboratorsClick={() => setCurrentView('COLLABORATORS')}
-          />
+          activeTeamId ? (
+            <Projects 
+              kanbanTasks={kanbanTasks}
+              onMoveTask={moveTask}
+              onAddTaskClick={() => setShowAddTaskModal(true)}
+              onCollaboratorsClick={() => setCurrentView('COLLABORATORS')}
+              onFinalSubmit={handleFinalSubmit}
+              projectStatus={selectedProject?.status || 'IN_PROGRESS'}
+              project={selectedProject}
+              team={teams.find(t => t.id === activeTeamId)}
+              onUpdateTask={handleUpdateTask}
+              onDeleteTask={handleDeleteTask}
+              currentUser={currentUser}
+            />
+          ) : (
+            <div className="animate-fade-in" style={{ padding: '4rem 2rem', textAlign: 'center', backgroundColor: '#f9fafb', borderRadius: '16px', border: '1px dashed #d1d5db', margin: '2rem' }}>
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5" style={{ margin: '0 auto 1.5rem auto' }}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#111827', marginBottom: '0.5rem' }}>You haven't joined any teams</h2>
+              <p style={{ color: '#6b7280', marginBottom: '2rem', maxWidth: '400px', margin: '0 auto 2rem auto' }}>Create a team or join an existing one in the Explore Projects section to unlock your workspace.</p>
+              <button className="btn-primary" onClick={() => setCurrentView('EXPLORE_PROJECTS')}>
+                Explore Projects
+              </button>
+            </div>
+          )
         )}
 
-        {/* ========================================================
-           VIEW: COLLABORATORS (Student Directory Page - Screen 2 Mockup)
-           ======================================================== */}
+        {/* COLLABORATORS (now uses API data) */}
         {currentView === 'COLLABORATORS' && (
           <Collaborators 
             collaboratorsData={collaboratorsData}
@@ -587,55 +815,33 @@ function App() {
             collabAvailableOnly={collabAvailableOnly}
             setCollabAvailableOnly={setCollabAvailableOnly}
             onFindMatchClick={() => setCurrentView('MATCHMAKING')}
-            onInboxRedirect={() => setCurrentView('INBOX')}
+            onViewProfile={(userId) => {
+              setViewingUserId(userId);
+              setCurrentView('PUBLIC_PROFILE');
+            }}
           />
         )}
 
-        {/* ========================================================
-           VIEW: MATCHMAKING (Find Teammates Page - Screen 4 Mockup)
-           ======================================================== */}
+        {/* MATCHMAKING (now uses API data + real invite) */}
         {currentView === 'MATCHMAKING' && (
           <Matchmaking 
             teammatesRecommendations={teammatesRecommendations}
             matchmakeSearch={matchmakeSearch}
+            onInviteMember={handleInviteMember}
+            teams={teams}
           />
         )}
 
-        {/* ========================================================
-           VIEW: INBOX (Inbox Live Chat Page - Screen 3 Mockup)
-           ======================================================== */}
-        {currentView === 'INBOX' && (
-          <Inbox 
-            inboxSearch={inboxSearch}
-            setInboxSearch={setInboxSearch}
-            activeChatId={activeChatId}
-            setActiveChatId={setActiveChatId}
-            collabRequestAccepted={collabRequestAccepted}
-            setCollabRequestAccepted={setCollabRequestAccepted}
-            messages={messages}
-            inboxMessageInput={inboxMessageInput}
-            setInboxMessageInput={setInboxMessageInput}
-            onSendMessage={handleSendChatMessage}
-            onProfileRedirect={() => setCurrentView('PUBLIC_PROFILE')}
-          />
-        )}
-
-        {/* ========================================================
-           VIEW: PUBLIC PORTFOLIO / PROFILE (Screen 4 Page)
-           ======================================================== */}
+        {/* PUBLIC PROFILE (ANY USER) */}
         {currentView === 'PUBLIC_PROFILE' && (
           <PublicProfile 
-            currentUser={currentUser}
-            profileHeadline={profileHeadline}
-            profileAbout={profileAbout}
-            profileSkills={profileSkills}
+            profileUser={users.find(u => u.id === (viewingUserId || currentUser?.id))}
+            isCurrentUser={!viewingUserId || viewingUserId === currentUser?.id}
             onEditProfileClick={() => setCurrentView('EDIT_PROFILE')}
           />
         )}
 
-        {/* ========================================================
-           VIEW: EDIT PROFILE (Screen 1 Edit Page)
-           ======================================================== */}
+        {/* EDIT PROFILE */}
         {currentView === 'EDIT_PROFILE' && (
           <EditProfile 
             currentUser={currentUser}
@@ -657,9 +863,7 @@ function App() {
 
       </main>
 
-      {/* ========================================================
-         MODAL: NEW PROJECT CREATION
-         ======================================================== */}
+      {/* MODAL: NEW PROJECT CREATION */}
       {showProjectModal && (
         <div className="modal-overlay">
           <div className="modal-content animate-fade-in">
@@ -695,6 +899,18 @@ function App() {
               </div>
 
               <div className="form-group">
+                <label className="form-label" style={{ paddingLeft: 0 }}>Required Skills (comma-separated)</label>
+                <input 
+                  type="text" 
+                  className="form-input" 
+                  style={{ paddingLeft: '1rem' }} 
+                  placeholder="e.g. React, Python, UI/UX Design"
+                  value={newProjectSkills}
+                  onChange={(e) => setNewProjectSkills(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Category / Competition</label>
                 <input 
                   type="text" 
@@ -725,9 +941,7 @@ function App() {
         </div>
       )}
 
-      {/* ========================================================
-         MODAL: ADD TASK (Kanban Workspace)
-         ======================================================== */}
+      {/* MODAL: ADD KANBAN TASK */}
       {showAddTaskModal && (
         <div className="modal-overlay">
           <div className="modal-content animate-fade-in">

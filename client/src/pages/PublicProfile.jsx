@@ -1,31 +1,37 @@
 import React from 'react';
 
-function PublicProfile({ currentUser, profileHeadline, profileAbout, profileSkills, onEditProfileClick }) {
+function PublicProfile({ profileUser, isCurrentUser, onEditProfileClick }) {
+  if (!profileUser) return <div className="animate-fade-in" style={{ padding: '2rem' }}>User not found.</div>;
+
+  const getDynamicAvatar = (name) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
+
   return (
     <div className="public-profile-layout animate-fade-in">
       <div className="profile-card-left">
         <div className="avatar-wrapper">
           <img 
-            src={currentUser && currentUser.email === 'alex@stanford.edu' ? "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150" : "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&h=150"} 
+            src={getDynamicAvatar(profileUser.name)} 
             className="avatar-image" 
-            alt={currentUser ? currentUser.name : "Alex Johnson"} 
+            alt={profileUser.name} 
           />
         </div>
 
-        <h2>{currentUser ? currentUser.name : "Alex Johnson"}</h2>
-        <div className="headline">{profileHeadline}</div>
+        <h2>{profileUser.name}</h2>
+        <div className="headline">{profileUser.headline || profileUser.major || 'Student'}</div>
 
         <div className="badge-uni">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
-          {currentUser ? currentUser.university : "Stanford University"}
+          {profileUser.university || "University"}
         </div>
 
-        <p className="bio">{profileAbout}</p>
+        <p className="bio">{profileUser.about || "Passionate about creating human-centric digital experiences."}</p>
 
-        <button className="btn-profile-connect" onClick={() => alert(`Connection request sent to ${currentUser ? currentUser.name : 'Alex'}!`)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-          Connect
-        </button>
+        {!isCurrentUser && (
+          <button className="btn-profile-connect" onClick={() => alert(`Connection request sent to ${profileUser.name}!`)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Connect
+          </button>
+        )}
 
         <button className="btn-profile-action-flat" onClick={() => alert('Downloading resume...')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -38,9 +44,11 @@ function PublicProfile({ currentUser, profileHeadline, profileAbout, profileSkil
           <span className="profile-social-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
         </div>
         
-        <button className="btn-primary" style={{ marginTop: '2rem', padding: '0.6rem' }} onClick={onEditProfileClick}>
-          Edit Profile
-        </button>
+        {isCurrentUser && (
+          <button className="btn-primary" style={{ marginTop: '2rem', padding: '0.6rem' }} onClick={onEditProfileClick}>
+            Edit Profile
+          </button>
+        )}
       </div>
 
       <div className="profile-details-right">
@@ -50,10 +58,10 @@ function PublicProfile({ currentUser, profileHeadline, profileAbout, profileSkil
             Skills & Expertise
           </h3>
           <div className="pill-tags-grid">
-            {profileSkills.map((s, idx) => (
+            {(profileUser.skills || []).map((s, idx) => (
               <span key={idx} className="pill-tag">{s}</span>
             ))}
-            {profileSkills.length === 0 && <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>No skills specified.</span>}
+            {(!profileUser.skills || profileUser.skills.length === 0) && <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>No skills specified.</span>}
           </div>
         </section>
 
@@ -104,9 +112,9 @@ function PublicProfile({ currentUser, profileHeadline, profileAbout, profileSkil
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22V4c0-.5.2-1 .6-1.4C5 2.2 5.5 2 6 2h12c.5 0 1 .2 1.4.6.4.4.6.9.6 1.4v18M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
             </div>
             <div className="education-content">
-              <h3>{currentUser ? currentUser.university : "Stanford University"}</h3>
-              <p>B.S. in Product Design, Minor in Computer Science</p>
-              <div className="education-meta">Expected Graduation: May 2025</div>
+              <h3>{profileUser.university || "University"}</h3>
+              <p>B.S. in {profileUser.major || "Major"}, Batch of {profileUser.batch || "2025"}</p>
+              <div className="education-meta">Status: Active Student</div>
               
               <div className="coursework-title">Relevant Coursework</div>
               <div className="coursework-grid">

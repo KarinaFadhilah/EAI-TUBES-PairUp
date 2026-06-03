@@ -11,6 +11,10 @@ const Team = sequelize.define('Team', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  projectId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   leaderId: {
     type: DataTypes.UUID,
     allowNull: false,

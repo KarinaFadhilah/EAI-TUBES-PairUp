@@ -1,15 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClick }) {
+function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClick, onFinalSubmit, projectStatus, project, team, onUpdateTask, onDeleteTask, currentUser }) {
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [submissionLink, setSubmissionLink] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!submissionLink) return;
+    onFinalSubmit(submissionLink);
+    setShowSubmitModal(false);
+  };
+
+  const getDynamicAvatar = (name) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
+
   return (
     <div className="animate-fade-in">
       <header className="content-header" style={{ marginBottom: '1rem' }}>
         <div className="project-meta-info" style={{ marginBottom: '0.5rem' }}>
-          <span className="highlight">Q4 Sprint</span>
-          <span>•</span>
-          <span>Due in 14 days</span>
+          <span className="highlight">{project?.category || 'Project Workspace'}</span>
+          {project?.deadline && (
+            <>
+              <span>•</span>
+              <span>Due: {new Date(Number(project.deadline)).toLocaleDateString() === 'Invalid Date' ? project.deadline : new Date(Number(project.deadline)).toLocaleDateString()}</span>
+            </>
+          )}
+          {projectStatus && (
+            <>
+              <span>•</span>
+              <span className={`highlight ${projectStatus === 'SUBMITTED' ? 'blue' : 'green'}`}>{projectStatus}</span>
+            </>
+          )}
         </div>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 800 }}>UX Re-architecture</h1>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: 800 }}>{project?.title || 'Team Project'}</h1>
       </header>
 
       <div className="kanban-sub-header">
@@ -22,16 +44,24 @@ function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClic
           </button>
           
           <div className="avatar-stack" style={{ cursor: 'pointer' }} onClick={onCollaboratorsClick}>
-            <img className="avatar-stack-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60" alt="" />
-            <img className="avatar-stack-img" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=60&h=60" alt="" />
-            <img className="avatar-stack-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=60&h=60" alt="" />
-            <span className="avatar-stack-badge">+3</span>
+            <img className="avatar-stack-img" src={getDynamicAvatar(team?.teamName || 'Team')} alt="Team" />
+            <span className="avatar-stack-badge">Team</span>
           </div>
         </div>
         
-        <button className="btn-primary" style={{ width: 'auto', padding: '0.6rem 1.5rem', borderRadius: '10px', fontSize: '0.85rem' }} onClick={onAddTaskClick}>
-          + Add Custom Task
-        </button>
+        <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <button className="btn-primary" style={{ width: 'auto', padding: '0.6rem 1.5rem', borderRadius: '10px', fontSize: '0.85rem' }} onClick={onAddTaskClick}>
+            + Add Task
+          </button>
+          <button 
+            className="btn-primary" 
+            style={{ width: 'auto', padding: '0.6rem 1.5rem', borderRadius: '10px', fontSize: '0.85rem', backgroundColor: '#10b981' }} 
+            onClick={() => setShowSubmitModal(true)}
+            disabled={projectStatus === 'SUBMITTED'}
+          >
+            {projectStatus === 'SUBMITTED' ? '✓ Final Submitted' : 'Submit Final'}
+          </button>
+        </div>
       </div>
 
       <div className="kanban-columns-container">
@@ -47,7 +77,37 @@ function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClic
           {kanbanTasks.filter(t => t.column === 'TODO').map(task => (
             <div key={task.id} className="kanban-task-card">
               <span className={`kanban-tag ${task.tag === 'RESEARCH' ? 'pink' : task.tag === 'DESIGN' ? 'orange' : task.tag === 'DEVELOPMENT' ? 'blue' : 'grey'}`}>{task.tag}</span>
-              <h4 className="kanban-task-title">{task.title}</h4>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <h4 className="kanban-task-title" style={{ flex: 1, paddingRight: '8px' }}>{task.title}</h4>
+                {currentUser && (currentUser.id === task.creatorId || currentUser.id === team?.leader?.id) && (
+                  <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const newTitle = prompt('New Title:', task.title);
+                        if (!newTitle) return;
+                        const newDesc = prompt('New Description:', task.desc);
+                        if (!newDesc) return;
+                        onUpdateTask(task.id, { title: newTitle, description: newDesc });
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280' }}
+                      title="Edit Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteTask(task.id);
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}
+                      title="Delete Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                )}
+              </div>
               <p className="kanban-task-desc">{task.desc}</p>
               
               <div className="kanban-task-footer">
@@ -105,7 +165,37 @@ function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClic
                 </div>
               )}
               <span className={`kanban-tag ${task.tag === 'RESEARCH' ? 'pink' : task.tag === 'DESIGN' ? 'orange' : task.tag === 'DEVELOPMENT' ? 'blue' : 'grey'}`}>{task.tag}</span>
-              <h4 className="kanban-task-title">{task.title}</h4>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <h4 className="kanban-task-title" style={{ flex: 1, paddingRight: '8px' }}>{task.title}</h4>
+                {currentUser && (currentUser.id === task.creatorId || currentUser.id === team?.leader?.id) && (
+                  <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const newTitle = prompt('New Title:', task.title);
+                        if (!newTitle) return;
+                        const newDesc = prompt('New Description:', task.desc);
+                        if (!newDesc) return;
+                        onUpdateTask(task.id, { title: newTitle, description: newDesc });
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280' }}
+                      title="Edit Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteTask(task.id);
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}
+                      title="Delete Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                )}
+              </div>
               <p className="kanban-task-desc">{task.desc}</p>
               
               <div className="kanban-task-footer">
@@ -161,7 +251,37 @@ function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClic
           {kanbanTasks.filter(t => t.column === 'DONE').map(task => (
             <div key={task.id} className="kanban-task-card" style={{ opacity: 0.85 }}>
               <span className={`kanban-tag ${task.tag === 'RESEARCH' ? 'pink' : task.tag === 'DESIGN' ? 'orange' : task.tag === 'DEVELOPMENT' ? 'blue' : 'grey'}`}>{task.tag}</span>
-              <h4 className="kanban-task-title" style={{ textDecoration: 'line-through' }}>{task.title}</h4>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <h4 className="kanban-task-title" style={{ flex: 1, paddingRight: '8px', textDecoration: 'line-through' }}>{task.title}</h4>
+                {currentUser && (currentUser.id === task.creatorId || currentUser.id === team?.leader?.id) && (
+                  <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const newTitle = prompt('New Title:', task.title);
+                        if (!newTitle) return;
+                        const newDesc = prompt('New Description:', task.desc);
+                        if (!newDesc) return;
+                        onUpdateTask(task.id, { title: newTitle, description: newDesc });
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280' }}
+                      title="Edit Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteTask(task.id);
+                      }}
+                      style={{ padding: '2px', background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}
+                      title="Delete Task"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                )}
+              </div>
               <p className="kanban-task-desc">{task.desc}</p>
               
               <div className="kanban-task-footer">
@@ -176,6 +296,40 @@ function Projects({ kanbanTasks, onMoveTask, onAddTaskClick, onCollaboratorsClic
           ))}
         </div>
       </div>
+
+      {showSubmitModal && (
+        <div className="modal-overlay">
+          <div className="modal-content animate-fade-in">
+            <div className="modal-header">
+              <h2>Submit Final Project</h2>
+              <button className="btn-close" onClick={() => setShowSubmitModal(false)}>&times;</button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+                You are about to submit the final deliverables for this project. This will notify all team members and lock further submissions.
+              </p>
+
+              <div className="form-group">
+                <label className="form-label" style={{ paddingLeft: 0 }}>Project Link / Repository</label>
+                <input 
+                  type="url" 
+                  className="form-input" 
+                  style={{ paddingLeft: '1rem' }} 
+                  placeholder="https://github.com/..."
+                  value={submissionLink}
+                  onChange={(e) => setSubmissionLink(e.target.value)}
+                  required 
+                />
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ marginTop: '1rem', borderRadius: '10px', backgroundColor: '#10b981' }}>
+                Confirm Final Submit
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

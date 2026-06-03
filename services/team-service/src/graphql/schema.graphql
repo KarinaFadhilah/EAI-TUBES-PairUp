@@ -5,6 +5,7 @@ extend schema
 type Team {
   id: ID!
   teamName: String!
+  projectId: ID
   leader: User!
   members: [User]
 }
@@ -25,6 +26,7 @@ type Task {
   description: String
   status: String!
   assignedMember: User
+  creatorId: ID
 }
 
 # External User stub represented in User Service
@@ -34,12 +36,12 @@ type User @key(fields: "id") @extends {
 
 type Query {
   getTeams: [Team]
-  getApplications(teamId: ID!): [Application]
+  getApplications(teamId: ID, userId: ID): [Application]
   getTasks(teamId: ID!): [Task]
 }
 
 type Mutation {
-  createTeam(teamName: String!, leaderId: ID!): Team
+  createTeam(teamName: String!, leaderId: ID!, projectId: ID): Team
   inviteMember(teamId: ID!, memberId: ID!): Team
   
   # Recruitment & Matchmaking Flow
@@ -47,6 +49,10 @@ type Mutation {
   respondToApplication(applicationId: ID!, status: String!): Application
   
   # Workspace & Kanban Flow
-  createTask(teamId: ID!, title: String!, description: String, assignedMemberId: ID): Task
+  createTask(teamId: ID!, title: String!, description: String, assignedMemberId: ID, requestorId: ID): Task
   updateTaskStatus(taskId: ID!, status: String!): Task
+  updateTeam(teamId: ID!, teamName: String, requestorId: ID!): Team
+  deleteTeam(teamId: ID!, requestorId: ID!): Boolean
+  updateTask(taskId: ID!, title: String, description: String, status: String, assignedMemberId: ID, requestorId: ID!): Task
+  deleteTask(taskId: ID!, requestorId: ID!): Boolean
 }

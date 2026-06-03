@@ -10,6 +10,8 @@ type User @key(fields: "id") {
   major: String
   batch: String
   skills: [String]
+  headline: String
+  about: String
 }
 
 type Query {
@@ -18,4 +20,5 @@ type Query {
 
 type Mutation {
   registerUser(name: String!, email: String!, university: String!, major: String, batch: String): User
+  updateUser(id: ID!, name: String, major: String, batch: String, skills: [String], headline: String, about: String): User
 }

@@ -32,6 +32,14 @@ const User = sequelize.define('User', {
     type: DataTypes.JSON,
     defaultValue: [],
   },
+  headline: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  about: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
 }, {
   timestamps: true,
 });

@@ -8,18 +8,31 @@ const resolvers = {
     getTeams: async () => {
       return await Team.findAll();
     },
-    getApplications: async (parent, { teamId }) => {
-      return await Application.findAll({ where: { teamId } });
+    getApplications: async (parent, { teamId, userId }) => {
+      if (teamId) {
+        return await Application.findAll({ where: { teamId } });
+      }
+      if (userId) {
+        const myTeams = await Team.findAll({ where: { leaderId: userId } });
+        const myTeamIds = myTeams.map(t => t.id);
+        const allApps = await Application.findAll();
+        return allApps.filter(app => 
+          (app.userId === userId && app.type === 'INVITATION') || 
+          (myTeamIds.includes(app.teamId) && app.type === 'APPLICATION')
+        );
+      }
+      return [];
     },
     getTasks: async (parent, { teamId }) => {
       return await Task.findAll({ where: { teamId } });
     },
   },
   Mutation: {
-    createTeam: async (parent, { teamName, leaderId }) => {
+    createTeam: async (parent, { teamName, leaderId, projectId }) => {
       const team = await Team.create({
         teamName,
         leaderId,
+        projectId: projectId || null,
         memberIds: [leaderId],
       });
 
@@ -90,8 +103,8 @@ const resolvers = {
         if (team) {
           const members = team.memberIds || [];
           if (!members.includes(app.userId)) {
-            members.push(app.userId);
-            team.memberIds = members;
+            team.memberIds = [...members, app.userId];
+            team.changed('memberIds', true);
             await team.save();
           }
         }
@@ -107,13 +120,14 @@ const resolvers = {
 
       return app;
     },
-    createTask: async (parent, { teamId, title, description, assignedMemberId }) => {
+    createTask: async (parent, { teamId, title, description, assignedMemberId, requestorId }) => {
       const task = await Task.create({
         teamId,
         title,
         description: description || null,
         assignedMemberId: assignedMemberId || null,
         status: 'TODO',
+        creatorId: requestorId || null,
       });
 
       // Publish RabbitMQ event for EAI Integration
@@ -125,6 +139,57 @@ const resolvers = {
       });
 
       return task;
+    },
+    updateTeam: async (parent, { teamId, teamName, requestorId }) => {
+      const team = await Team.findByPk(teamId);
+      if (!team) throw new Error("Team not found");
+      if (team.leaderId !== requestorId) throw new Error("Unauthorized");
+      if (teamName !== undefined) team.teamName = teamName;
+      await team.save();
+      return team;
+    },
+    deleteTeam: async (parent, { teamId, requestorId }) => {
+      const team = await Team.findByPk(teamId);
+      if (!team) throw new Error("Team not found");
+      if (team.leaderId !== requestorId) throw new Error("Unauthorized");
+      await team.destroy();
+      return true;
+    },
+    updateTask: async (parent, { taskId, title, description, status, assignedMemberId, requestorId }) => {
+      const task = await Task.findByPk(taskId);
+      if (!task) throw new Error("Task not found");
+      const team = await Team.findByPk(task.teamId);
+      if (!team) throw new Error("Team not found");
+      
+      const isLeader = team.leaderId === requestorId;
+      const isCreator = task.creatorId && task.creatorId === requestorId;
+      if (!isLeader && !isCreator) throw new Error("Unauthorized");
+
+      if (title !== undefined) task.title = title;
+      if (description !== undefined) task.description = description;
+      if (status !== undefined) task.status = status;
+      if (assignedMemberId !== undefined) task.assignedMemberId = assignedMemberId;
+      await task.save();
+      
+      await publishEvent('task.updated', {
+        taskId: task.id,
+        teamId: task.teamId,
+        status: task.status,
+      });
+      return task;
+    },
+    deleteTask: async (parent, { taskId, requestorId }) => {
+      const task = await Task.findByPk(taskId);
+      if (!task) throw new Error("Task not found");
+      const team = await Team.findByPk(task.teamId);
+      if (!team) throw new Error("Team not found");
+
+      const isLeader = team.leaderId === requestorId;
+      const isCreator = task.creatorId && task.creatorId === requestorId;
+      if (!isLeader && !isCreator) throw new Error("Unauthorized");
+
+      await task.destroy();
+      return true;
     },
     updateTaskStatus: async (parent, { taskId, status }) => {
       const task = await Task.findByPk(taskId);

@@ -8,7 +8,7 @@ function Collaborators({
   collabAvailableOnly, 
   setCollabAvailableOnly, 
   onFindMatchClick,
-  onInboxRedirect 
+  onViewProfile 
 }) {
   return (
     <div className="animate-fade-in">
@@ -92,7 +92,7 @@ function Collaborators({
                   {collab.projectsCount} Projects
                 </span>
 
-                <button className="btn-accept" style={{ padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.75rem' }} onClick={onInboxRedirect}>
+                <button className="btn-accept" style={{ padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.75rem' }} onClick={() => onViewProfile(collab.id)}>
                   View Profile
                 </button>
               </div>

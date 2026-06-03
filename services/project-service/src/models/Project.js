@@ -31,6 +31,10 @@ const Project = sequelize.define('Project', {
     type: DataTypes.STRING,
     defaultValue: 'OPEN',
   },
+  creatorId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
 }, {
   timestamps: true,
 });

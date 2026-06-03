@@ -10,6 +10,7 @@ type Project {
   category: String
   deadline: String
   status: String
+  creatorId: ID
   members: [User]
 }
 
@@ -23,6 +24,8 @@ type Query {
 }
 
 type Mutation {
-  createProject(title: String!, description: String!, category: String, deadline: String): Project
+  createProject(title: String!, description: String!, requiredSkills: [String], category: String, deadline: String, requestorId: ID): Project
+  updateProject(projectId: ID!, title: String, description: String, requiredSkills: [String], category: String, deadline: String, requestorId: ID!): Project
+  deleteProject(projectId: ID!, requestorId: ID!): Boolean
   submitFinalProject(projectId: ID!, submissionLink: String!): Project
 }
