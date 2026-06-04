@@ -51,14 +51,14 @@ function Sidebar({ currentView, setCurrentView, currentUser, profileHeadline, on
           </svg>
           Explore Teams
         </button>
-        
-        <button className={`sidebar-link ${currentView === 'PROJECTS' ? 'active' : ''}`} onClick={() => setCurrentView('PROJECTS')}>
+
+        {/* <button className={`sidebar-link ${currentView === 'PROJECTS' ? 'active' : ''}`} onClick={() => setCurrentView('PROJECTS')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
           </svg>
           Workspace
-        </button>
-        
+        </button> */}
+
         <button className={`sidebar-link ${currentView === 'COLLABORATORS' || currentView === 'MATCHMAKING' ? 'active' : ''}`} onClick={() => setCurrentView('COLLABORATORS')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -68,7 +68,7 @@ function Sidebar({ currentView, setCurrentView, currentUser, profileHeadline, on
           </svg>
           Collaborators
         </button>
-        
+
         <button className={`sidebar-link ${currentView === 'EDIT_PROFILE' || currentView === 'PUBLIC_PROFILE' ? 'active' : ''}`} onClick={() => setCurrentView('PUBLIC_PROFILE')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10"/>
@@ -80,10 +80,10 @@ function Sidebar({ currentView, setCurrentView, currentUser, profileHeadline, on
       </nav>
 
       <div className="sidebar-user-footer">
-        <img 
-          className="sidebar-user-avatar" 
-          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60" 
-          alt="Alex Johnson" 
+        <img
+          className="sidebar-user-avatar"
+          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=60&h=60"
+          alt="Alex Johnson"
           style={{ cursor: 'pointer' }}
           onClick={() => setCurrentView('PUBLIC_PROFILE')}
         />
@@ -91,8 +91,8 @@ function Sidebar({ currentView, setCurrentView, currentUser, profileHeadline, on
           <h4>{currentUser ? currentUser.name : 'Alex Johnson'}</h4>
           <p>{profileHeadline}</p>
         </div>
-        <button 
-          onClick={onLogout} 
+        <button
+          onClick={onLogout}
           style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer' }}
           title="Logout"
         >
