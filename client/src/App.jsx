@@ -24,7 +24,7 @@ function App() {
   // ==========================================
   const [currentView, setCurrentView] = useState('AUTH_SIGNIN');
   const [currentUser, setCurrentUser] = useState(null);
-  
+
   // ==========================================
   // DATA FROM API (replaces hardcoded data)
   // ==========================================
@@ -145,8 +145,8 @@ function App() {
       // Load tasks from the first team if available
       if (allTeams && allTeams.length > 0) {
         if (!activeTeamId) {
-          const myFirstTeam = allTeams.find(t => 
-            t.leader?.id === currentUser?.id || 
+          const myFirstTeam = allTeams.find(t =>
+            t.leader?.id === currentUser?.id ||
             (t.members && t.members.some(m => m.id === currentUser?.id))
           );
           if (myFirstTeam) {
@@ -155,7 +155,7 @@ function App() {
             setActiveTeamId(allTeams[0].id);
           }
         }
-        
+
         try {
           const teamTasks = await api.getTasks(activeTeamId || allTeams[0].id);
           if (teamTasks && teamTasks.length > 0) {
@@ -210,10 +210,10 @@ function App() {
           console.error("Failed to poll data", e);
         }
       };
-      
+
       // Fetch apps immediately
       pollData();
-      
+
       // Poll apps and teams every 5 seconds
       const intervalId = setInterval(pollData, 5000);
       return () => clearInterval(intervalId);
@@ -223,11 +223,11 @@ function App() {
   // Ensure activeTeamId is always a team the user belongs to (if any)
   useEffect(() => {
     if (currentUser && teams.length > 0) {
-      const myTeams = teams.filter(t => 
-        t.leader?.id === currentUser.id || 
+      const myTeams = teams.filter(t =>
+        t.leader?.id === currentUser.id ||
         (t.members && t.members.some(m => m.id === currentUser.id))
       );
-      
+
       // If user has teams, and activeTeamId is either null or NOT one of their teams, switch to their first team
       if (myTeams.length > 0) {
         if (!activeTeamId || !myTeams.some(t => t.id === activeTeamId)) {
@@ -282,9 +282,9 @@ function App() {
       });
 
       alert(`Account created successfully! Welcome ${newUser.name}.`);
-      
+
       await loadData();
-      
+
       setCurrentUser(newUser);
       setProfileName(newUser.name);
       setProfileSkills(newUser.skills || ['UI/UX Design', 'Figma', 'React', 'TypeScript']);
@@ -314,7 +314,7 @@ function App() {
         });
         setCurrentUser(updated);
       }
-      
+
       await loadData();
       alert('Profile updated successfully via User Service!');
       setCurrentView('PUBLIC_PROFILE');
@@ -362,13 +362,13 @@ function App() {
       });
       alert('New project created successfully via Project Service!');
       setShowProjectModal(false);
-      
+
       setNewProjectTitle('');
       setNewProjectDesc('');
       setNewProjectCategory('');
       setNewProjectDeadline('');
       setNewProjectSkills('');
-      
+
       await loadData();
       setCurrentView('EXPLORE_PROJECTS');
     } catch (err) {
@@ -478,113 +478,113 @@ function App() {
     // In a real scenario, we'd have an applicationId from the API
     // For now, this demonstrates the flow
     alert(
-      accepted 
+      accepted
         ? 'Collaboration Accepted! In production, this calls respondToApplication(ACCEPTED) via Team Service → RabbitMQ event: team.application_resolved → Notification Service sends email.'
         : 'Collaboration Declined. respondToApplication(DECLINED) would be called via Team Service.'
     );
   };
 
-  // ==========================================
-  // KANBAN & WORKSPACE HANDLERS
-  // ==========================================
-  const handleFinalSubmit = async (submissionLink) => {
-    if (!selectedProject) {
-      alert('Simulating Final Submit: Link saved ' + submissionLink);
-      return;
-    }
-    try {
-      await api.submitFinalProject({
-        projectId: selectedProject.id,
-        submissionLink
-      });
-      alert('Final Project Submitted via Project Service! Notification Service has sent emails to all members.');
-      await loadData();
-    } catch (err) {
-      alert(`Failed to submit final project: ${err.message}`);
-    }
-  };
+  // // ==========================================
+  // // KANBAN & WORKSPACE HANDLERS
+  // // ==========================================
+  // const handleFinalSubmit = async (submissionLink) => {
+  //   if (!selectedProject) {
+  //     alert('Simulating Final Submit: Link saved ' + submissionLink);
+  //     return;
+  //   }
+  //   try {
+  //     await api.submitFinalProject({
+  //       projectId: selectedProject.id,
+  //       submissionLink
+  //     });
+  //     alert('Final Project Submitted via Project Service! Notification Service has sent emails to all members.');
+  //     await loadData();
+  //   } catch (err) {
+  //     alert(`Failed to submit final project: ${err.message}`);
+  //   }
+  // };
 
-  const handleUpdateTask = async (taskId, updates) => {
-    try {
-      await api.updateTask({ ...updates, taskId, requestorId: currentUser.id });
-      alert('Task updated successfully!');
-      // Update local state for fast UI response
-      setKanbanTasks(prev => prev.map(t => 
-        t.id === taskId ? { ...t, title: updates.title || t.title, desc: updates.description || t.desc } : t
-      ));
-    } catch (err) {
-      alert(`Failed to update task: ${err.message}`);
-    }
-  };
+  // const handleUpdateTask = async (taskId, updates) => {
+  //   try {
+  //     await api.updateTask({ ...updates, taskId, requestorId: currentUser.id });
+  //     alert('Task updated successfully!');
+  //     // Update local state for fast UI response
+  //     setKanbanTasks(prev => prev.map(t =>
+  //       t.id === taskId ? { ...t, title: updates.title || t.title, desc: updates.description || t.desc } : t
+  //     ));
+  //   } catch (err) {
+  //     alert(`Failed to update task: ${err.message}`);
+  //   }
+  // };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!window.confirm("Are you sure you want to delete this task?")) return;
-    try {
-      await api.deleteTask({ taskId, requestorId: currentUser.id });
-      alert('Task deleted successfully!');
-      setKanbanTasks(prev => prev.filter(t => t.id !== taskId));
-    } catch (err) {
-      alert(`Failed to delete task: ${err.message}`);
-    }
-  };
+  // const handleDeleteTask = async (taskId) => {
+  //   if (!window.confirm("Are you sure you want to delete this task?")) return;
+  //   try {
+  //     await api.deleteTask({ taskId, requestorId: currentUser.id });
+  //     alert('Task deleted successfully!');
+  //     setKanbanTasks(prev => prev.filter(t => t.id !== taskId));
+  //   } catch (err) {
+  //     alert(`Failed to delete task: ${err.message}`);
+  //   }
+  // };
 
-  const handleAddKanbanTask = async (e) => {
-    e.preventDefault();
-    if (!newTaskTaskTitle.trim()) return;
+  // const handleAddKanbanTask = async (e) => {
+  //   e.preventDefault();
+  //   if (!newTaskTaskTitle.trim()) return;
 
-    // Create task locally first for instant UI feedback
-    const newTask = {
-      id: `task-${Date.now()}`,
-      column: 'TODO',
-      tag: newTaskTaskTag,
-      title: newTaskTaskTitle,
-      desc: newTaskTaskDesc || 'No description provided.',
-      comments: 0,
-      attachments: 0,
-      assignee: null
-    };
+  //   // Create task locally first for instant UI feedback
+  //   const newTask = {
+  //     id: `task-${Date.now()}`,
+  //     column: 'TODO',
+  //     tag: newTaskTaskTag,
+  //     title: newTaskTaskTitle,
+  //     desc: newTaskTaskDesc || 'No description provided.',
+  //     comments: 0,
+  //     attachments: 0,
+  //     assignee: null
+  //   };
 
-    setKanbanTasks([...kanbanTasks, newTask]);
-    setNewTaskTaskTitle('');
-    setNewTaskTaskDesc('');
-    setShowAddTaskModal(false);
+  //   setKanbanTasks([...kanbanTasks, newTask]);
+  //   setNewTaskTaskTitle('');
+  //   setNewTaskTaskDesc('');
+  //   setShowAddTaskModal(false);
 
-    // Also persist to API if we have a team
-    if (activeTeamId) {
-      try {
-        const apiTask = await api.createTask({
-          teamId: activeTeamId,
-          title: newTask.title,
-          description: newTask.desc,
-          requestorId: currentUser.id
-        });
-        // Update the local task with the real API ID
-        setKanbanTasks(prev => prev.map(t => 
-          t.id === newTask.id ? { ...t, id: apiTask.id } : t
-        ));
-        console.log('Task persisted to Team Service. RabbitMQ event: task.created published.');
-      } catch (err) {
-        console.error('Failed to persist task to API:', err.message);
-      }
-    }
-  };
+  //   // Also persist to API if we have a team
+  //   if (activeTeamId) {
+  //     try {
+  //       const apiTask = await api.createTask({
+  //         teamId: activeTeamId,
+  //         title: newTask.title,
+  //         description: newTask.desc,
+  //         requestorId: currentUser.id
+  //       });
+  //       // Update the local task with the real API ID
+  //       setKanbanTasks(prev => prev.map(t =>
+  //         t.id === newTask.id ? { ...t, id: apiTask.id } : t
+  //       ));
+  //       console.log('Task persisted to Team Service. RabbitMQ event: task.created published.');
+  //     } catch (err) {
+  //       console.error('Failed to persist task to API:', err.message);
+  //     }
+  //   }
+  // };
 
-  const moveTask = async (taskId, targetColumn) => {
-    // Update UI immediately
-    setKanbanTasks(kanbanTasks.map(t => t.id === taskId ? { ...t, column: targetColumn } : t));
+  // const moveTask = async (taskId, targetColumn) => {
+  //   // Update UI immediately
+  //   setKanbanTasks(kanbanTasks.map(t => t.id === taskId ? { ...t, column: targetColumn } : t));
 
-    // Persist status change to API
-    const statusMap = { 'TODO': 'TODO', 'PROGRESS': 'IN_PROGRESS', 'DONE': 'DONE' };
-    try {
-      await api.updateTaskStatus({
-        taskId,
-        status: statusMap[targetColumn]
-      });
-      console.log(`Task status updated to ${statusMap[targetColumn]} via Team Service. RabbitMQ event: task.updated published.`);
-    } catch (err) {
-      console.error('Failed to update task status in API:', err.message);
-    }
-  };
+  //   // Persist status change to API
+  //   const statusMap = { 'TODO': 'TODO', 'PROGRESS': 'IN_PROGRESS', 'DONE': 'DONE' };
+  //   try {
+  //     await api.updateTaskStatus({
+  //       taskId,
+  //       status: statusMap[targetColumn]
+  //     });
+  //     console.log(`Task status updated to ${statusMap[targetColumn]} via Team Service. RabbitMQ event: task.updated published.`);
+  //   } catch (err) {
+  //     console.error('Failed to update task status in API:', err.message);
+  //   }
+  // };
 
   // ==========================================
   // CHAT HANDLER
@@ -628,7 +628,7 @@ function App() {
   // ==========================================
   if (currentView === 'AUTH_SIGNIN') {
     return (
-      <SignIn 
+      <SignIn
         authEmail={authEmail}
         setAuthEmail={setAuthEmail}
         authPassword={authPassword}
@@ -643,7 +643,7 @@ function App() {
 
   if (currentView === 'AUTH_SIGNUP') {
     return (
-      <SignUp 
+      <SignUp
         signUpName={signUpName}
         setSignUpName={setSignUpName}
         signUpEmail={signUpEmail}
@@ -665,7 +665,7 @@ function App() {
   // ==========================================
   return (
     <div className="workspace-wrapper">
-      <Sidebar 
+      <Sidebar
         currentView={currentView}
         setCurrentView={(view) => {
           if (view === 'PUBLIC_PROFILE') setViewingUserId(currentUser?.id);
@@ -678,12 +678,12 @@ function App() {
       />
 
       <main className="main-content">
-        <Header 
+        <Header
           currentView={currentView}
           searchValue={
-            currentView === 'COLLABORATORS' ? collabSearch : 
-            currentView === 'MATCHMAKING' ? matchmakeSearch : 
-            currentView === 'EXPLORE_PROJECTS' ? projectSearch : 
+            currentView === 'COLLABORATORS' ? collabSearch :
+            currentView === 'MATCHMAKING' ? matchmakeSearch :
+            currentView === 'EXPLORE_PROJECTS' ? projectSearch :
             currentView === 'TEAMS' ? teamsSearch : ''
           }
           onSearchChange={(val) => {
@@ -700,7 +700,7 @@ function App() {
           onRespondToApplication={async (applicationId, accept) => {
             try {
               await api.respondToApplication({
-                applicationId, 
+                applicationId,
                 status: accept ? 'ACCEPTED' : 'DECLINED'
               });
               alert(accept ? 'Application accepted!' : 'Application declined.');
@@ -713,7 +713,7 @@ function App() {
 
         {/* DASHBOARD */}
         {currentView === 'DASHBOARD' && (
-          <Dashboard 
+          <Dashboard
             sprintFilter={sprintFilter}
             setSprintFilter={setSprintFilter}
             onViewProjectsClick={() => setCurrentView('EXPLORE_PROJECTS')}
@@ -723,7 +723,7 @@ function App() {
 
         {/* EXPLORE PROJECTS (NEW — Browse all projects from API) */}
         {currentView === 'EXPLORE_PROJECTS' && (
-          <ExploreProjects 
+          <ExploreProjects
             projects={projects}
             projectSearch={projectSearch}
             setProjectSearch={setProjectSearch}
@@ -743,7 +743,7 @@ function App() {
 
         {/* PROJECT DETAIL (NEW — Detail + Apply/Create Team) */}
         {currentView === 'PROJECT_DETAIL' && (
-          <ProjectDetail 
+          <ProjectDetail
             project={selectedProject}
             currentUser={currentUser}
             teams={teams}
@@ -755,7 +755,7 @@ function App() {
 
         {/* EXPLORE TEAMS */}
         {currentView === 'TEAMS' && (
-          <Teams 
+          <Teams
             teams={teams}
             projects={projects}
             search={teamsSearch}
@@ -778,7 +778,7 @@ function App() {
         {/* PROJECTS KANBAN WORKSPACE */}
         {currentView === 'PROJECTS' && (
           activeTeamId ? (
-            <Projects 
+            <Projects
               kanbanTasks={kanbanTasks}
               onMoveTask={moveTask}
               onAddTaskClick={() => setShowAddTaskModal(true)}
@@ -807,7 +807,7 @@ function App() {
 
         {/* COLLABORATORS (now uses API data) */}
         {currentView === 'COLLABORATORS' && (
-          <Collaborators 
+          <Collaborators
             collaboratorsData={collaboratorsData}
             collabSearch={collabSearch}
             collabFilter={collabFilter}
@@ -824,7 +824,7 @@ function App() {
 
         {/* MATCHMAKING (now uses API data + real invite) */}
         {currentView === 'MATCHMAKING' && (
-          <Matchmaking 
+          <Matchmaking
             teammatesRecommendations={teammatesRecommendations}
             matchmakeSearch={matchmakeSearch}
             onInviteMember={handleInviteMember}
@@ -834,7 +834,7 @@ function App() {
 
         {/* PUBLIC PROFILE (ANY USER) */}
         {currentView === 'PUBLIC_PROFILE' && (
-          <PublicProfile 
+          <PublicProfile
             profileUser={users.find(u => u.id === (viewingUserId || currentUser?.id))}
             isCurrentUser={!viewingUserId || viewingUserId === currentUser?.id}
             onEditProfileClick={() => setCurrentView('EDIT_PROFILE')}
@@ -843,7 +843,7 @@ function App() {
 
         {/* EDIT PROFILE */}
         {currentView === 'EDIT_PROFILE' && (
-          <EditProfile 
+          <EditProfile
             currentUser={currentUser}
             profileName={profileName}
             setProfileName={setProfileName}
@@ -875,35 +875,35 @@ function App() {
             <form onSubmit={handleCreateProject}>
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Project Title</label>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem' }} 
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
                   placeholder="e.g. Project Aura"
                   value={newProjectTitle}
                   onChange={(e) => setNewProjectTitle(e.target.value)}
-                  required 
+                  required
                 />
               </div>
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Description</label>
-                <textarea 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem', minHeight: '80px', paddingTop: '0.5rem' }} 
+                <textarea
+                  className="form-input"
+                  style={{ paddingLeft: '1rem', minHeight: '80px', paddingTop: '0.5rem' }}
                   placeholder="Describe your research project objectives..."
                   value={newProjectDesc}
                   onChange={(e) => setNewProjectDesc(e.target.value)}
-                  required 
+                  required
                 />
               </div>
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Required Skills (comma-separated)</label>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem' }} 
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
                   placeholder="e.g. React, Python, UI/UX Design"
                   value={newProjectSkills}
                   onChange={(e) => setNewProjectSkills(e.target.value)}
@@ -912,10 +912,10 @@ function App() {
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Category / Competition</label>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem' }} 
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
                   placeholder="e.g. Global Challenge"
                   value={newProjectCategory}
                   onChange={(e) => setNewProjectCategory(e.target.value)}
@@ -924,10 +924,10 @@ function App() {
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Submission Deadline</label>
-                <input 
-                  type="date" 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem' }} 
+                <input
+                  type="date"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
                   value={newProjectDeadline}
                   onChange={(e) => setNewProjectDeadline(e.target.value)}
                 />
@@ -953,22 +953,22 @@ function App() {
             <form onSubmit={handleAddKanbanTask}>
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Task Title</label>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem' }} 
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: '1rem' }}
                   placeholder="e.g. Refactor API calls"
                   value={newTaskTaskTitle}
                   onChange={(e) => setNewTaskTaskTitle(e.target.value)}
-                  required 
+                  required
                 />
               </div>
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Description</label>
-                <textarea 
-                  className="form-input" 
-                  style={{ paddingLeft: '1rem', minHeight: '80px', paddingTop: '0.5rem' }} 
+                <textarea
+                  className="form-input"
+                  style={{ paddingLeft: '1rem', minHeight: '80px', paddingTop: '0.5rem' }}
                   placeholder="Details of the task..."
                   value={newTaskTaskDesc}
                   onChange={(e) => setNewTaskTaskDesc(e.target.value)}
@@ -977,8 +977,8 @@ function App() {
 
               <div className="form-group">
                 <label className="form-label" style={{ paddingLeft: 0 }}>Tag</label>
-                <select 
-                  className="form-input" 
+                <select
+                  className="form-input"
                   style={{ paddingLeft: '1rem', height: '44px' }}
                   value={newTaskTaskTag}
                   onChange={(e) => setNewTaskTaskTag(e.target.value)}
