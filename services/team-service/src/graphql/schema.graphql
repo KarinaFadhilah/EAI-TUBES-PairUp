@@ -1,0 +1,58 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@extends", "@external"])
+
+type Team {
+  id: ID!
+  teamName: String!
+  projectId: ID
+  leader: User!
+  members: [User]
+}
+
+type Application {
+  id: ID!
+  teamId: ID!
+  user: User!
+  message: String
+  type: String!
+  status: String!
+}
+
+type Task {
+  id: ID!
+  teamId: ID!
+  title: String!
+  description: String
+  status: String!
+  assignedMember: User
+  creatorId: ID
+}
+
+# External User stub represented in User Service
+type User @key(fields: "id") @extends {
+  id: ID! @external
+}
+
+type Query {
+  getTeams: [Team]
+  getApplications(teamId: ID, userId: ID): [Application]
+  getTasks(teamId: ID!): [Task]
+}
+
+type Mutation {
+  createTeam(teamName: String!, leaderId: ID!, projectId: ID): Team
+  inviteMember(teamId: ID!, memberId: ID!): Team
+  
+  # Recruitment & Matchmaking Flow
+  applyToJoin(teamId: ID!, userId: ID!, message: String): Application
+  respondToApplication(applicationId: ID!, status: String!): Application
+  
+  # Workspace & Kanban Flow
+  createTask(teamId: ID!, title: String!, description: String, assignedMemberId: ID, requestorId: ID): Task
+  updateTaskStatus(taskId: ID!, status: String!): Task
+  updateTeam(teamId: ID!, teamName: String, requestorId: ID!): Team
+  deleteTeam(teamId: ID!, requestorId: ID!): Boolean
+  updateTask(taskId: ID!, title: String, description: String, status: String, assignedMemberId: ID, requestorId: ID!): Task
+  deleteTask(taskId: ID!, requestorId: ID!): Boolean
+}

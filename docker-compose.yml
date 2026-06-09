@@ -9,22 +9,108 @@ services:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MYSQL_DATABASE: "pairup_db"
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
+      - ./services/mysql-init/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  backend:
+  user-service:
     build:
-      context: ./backend
+      context: ./services/user-service
       dockerfile: Dockerfile
-    container_name: pairup_backend
+    container_name: pairup_user_service
+    restart: always
+    ports:
+      - "4001:4001"
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  project-service:
+    build:
+      context: ./services/project-service
+      dockerfile: Dockerfile
+    container_name: pairup_project_service
+    restart: always
+    ports:
+      - "4002:4002"
+    environment:
+      DB_HOST: db
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  team-service:
+    build:
+      context: ./services/team-service
+      dockerfile: Dockerfile
+    container_name: pairup_team_service
+    restart: always
+    ports:
+      - "4003:4003"
+    environment:
+      DB_HOST: db
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile
+    container_name: pairup_notification_service
+    restart: always
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: pairup_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gateway:
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    container_name: pairup_gateway
     restart: always
     ports:
       - "4000:4000"
     environment:
-      DB_HOST: db
+      USER_SERVICE_URL: http://user-service:4001/
+      PROJECT_SERVICE_URL: http://project-service:4002/
+      TEAM_SERVICE_URL: http://team-service:4003/
     depends_on:
-      - db
+      user-service:
+        condition: service_started
+      project-service:
+        condition: service_started
+      team-service:
+        condition: service_started
 
 volumes:
   db_data:

@@ -1,0 +1,24 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key"])
+
+type User @key(fields: "id") {
+  id: ID!
+  name: String!
+  email: String!
+  university: String!
+  major: String
+  batch: String
+  skills: [String]
+  headline: String
+  about: String
+}
+
+type Query {
+  getUsers: [User]
+}
+
+type Mutation {
+  registerUser(name: String!, email: String!, university: String!, major: String, batch: String): User
+  updateUser(id: ID!, name: String, major: String, batch: String, skills: [String], headline: String, about: String): User
+}
